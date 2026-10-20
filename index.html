@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HARMONIX PRO // Vision-Controlled Free-Reed Physical Modeling Workstation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- MediaPipe Hands & Camera Utilities -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --bg-obsidian: #070a10;
+      --bg-panel: rgba(13, 18, 28, 0.88);
+      --accent-cyan: #06b6d4;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-violet: #8b5cf6;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-obsidian);
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.08) 0%, transparent 45%),
+        linear-gradient(to bottom, #06080d 0%, #0b101b 100%);
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* Custom studio scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    /* Hardware metallic & glass cards */
+    .studio-panel {
+      background: rgba(13, 19, 31, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .harmonica-coverplate {
+      background: linear-gradient(180deg, #475569 0%, #cbd5e1 18%, #64748b 45%, #1e293b 85%, #0f172a 100%);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+    }
+
+    .harmonica-comb {
+      background: linear-gradient(180deg, #451a03 0%, #78350f 50%, #270e02 100%);
+      border-top: 2px solid #d97706;
+      border-bottom: 2px solid #b45309;
+    }
+
+    .hole-cell {
+      transition: all 0.08s cubic-bezier(0.16, 1, 0.3, 1);
+      background: radial-gradient(circle at 50% 50%, #090d16 0%, #020408 100%);
+      box-shadow: inset 0 4px 10px rgba(0,0,0,0.95), 0 0 0 1px rgba(217, 119, 6, 0.35);
+    }
+
+    .hole-cell.active-blow {
+      box-shadow: inset 0 0 18px rgba(6, 182, 212, 0.85), 0 0 22px rgba(6, 182, 212, 0.65), 0 0 0 2px #22d3ee;
+      transform: translateY(-3px) scale(1.03);
+    }
+
+    .hole-cell.active-draw {
+      box-shadow: inset 0 0 18px rgba(245, 158, 11, 0.85), 0 0 22px rgba(245, 158, 11, 0.65), 0 0 0 2px #fbbf24;
+      transform: translateY(3px) scale(1.03);
+    }
+
+    .hole-cell.active-bend {
+      box-shadow: inset 0 0 22px rgba(244, 63, 94, 0.9), 0 0 26px rgba(244, 63, 94, 0.75), 0 0 0 2px #fb7185;
+      transform: translateY(5px) scale(1.05);
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e293b;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #22d3ee;
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.6);
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .animate-pulse-fast {
+      animation: pulse-glow 1.2s infinite ease-in-out;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col justify-between selection:bg-cyan-500 selection:text-slate-950">
+
+  <!-- TOP STUDIO HEADER BAR -->
+  <header class="studio-panel sticky top-0 z-30 px-3 py-2 border-b border-slate-800/80">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      
+      <!-- Brand & Engine Status -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-500 via-teal-500 to-amber-500 p-[1px] shadow-lg shadow-cyan-500/20">
+          <div class="w-full h-full bg-slate-950 rounded-[7px] flex items-center justify-center">
+            <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="8" width="20" height="8" rx="2"/>
+              <line x1="6" y1="8" x2="6" y2="16"/>
+              <line x1="10" y1="8" x2="10" y2="16"/>
+              <line x1="14" y1="8" x2="14" y2="16"/>
+              <line x1="18" y1="8" x2="18" y2="16"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-bold text-sm sm:text-base tracking-wider text-white">HARMONIX <span class="text-cyan-400">PRO</span></h1>
+            <span class="text-[10px] font-mono-tech uppercase px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">1-Euro CV + Free-Reed DSP</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Scale-Invariant Dual-Hand Pinch Harmonica Workstation • تحریر &amp; Wah Physical Modeling</p>
+        </div>
+      </div>
+
+      <!-- Musical Key, Scale & Tuning Selectors -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Key Selector -->
+        <div class="flex items-center bg-slate-900/90 border border-slate-700/70 rounded-lg px-2 py-1">
+          <span class="text-[10px] font-mono-tech uppercase text-slate-400 mr-1.5">KEY</span>
+          <select id="selectKey" class="bg-transparent text-amber-400 font-mono-tech font-bold text-xs focus:outline-none cursor-pointer">
+            <option value="C" selected>C Major (Standard)</option>
+            <option value="G">G (Low Warmth)</option>
+            <option value="A">A (Blues Cross E)</option>
+            <option value="D">D (Folk/Celtic)</option>
+            <option value="F">F (Bright Lead)</option>
+            <option value="Bb">Bb (Jazz/Horn)</option>
+            <option value="Eb">Eb</option>
+            <option value="E">E</option>
+            <option value="Ab">Ab</option>
+            <option value="Db">Db</option>
+            <option value="F#">F#</option>
+            <option value="B">B</option>
+          </select>
+        </div>
+
+        <!-- Tuning / Layout Selector -->
+        <div class="flex items-center bg-slate-900/90 border border-slate-700/70 rounded-lg px-2 py-1">
+          <span class="text-[10px] font-mono-tech uppercase text-slate-400 mr-1.5">TUNING</span>
+          <select id="selectTuning" class="bg-transparent text-cyan-300 font-mono-tech font-semibold text-xs focus:outline-none cursor-pointer">
+            <option value="richter" selected>10-Hole Richter Diatonic</option>
+            <option value="melodymaker">10-Hole Melody Maker (Pro Lead)</option>
+            <option value="hijaz">Persian Hijaz / Phrygian (تحریر)</option>
+            <option value="blueslock">Quantized Blues Scale Lock</option>
+          </select>
+        </div>
+
+        <!-- Blow/Draw Gesture Mode Selector -->
+        <div class="hidden xl:flex items-center bg-slate-900/90 border border-slate-700/70 rounded-lg px-2 py-1">
+          <span class="text-[10px] font-mono-tech uppercase text-slate-400 mr-1.5">R-HAND AXIS</span>
+          <select id="selectDirectionMode" class="bg-transparent text-emerald-300 font-mono-tech font-semibold text-xs focus:outline-none cursor-pointer">
+            <option value="palmY" selected>Palm Height Y (Up=Blow / Down=Draw+Bend)</option>
+            <option value="wristRoll">Wrist Roll Angle (Tilt=Blow/Draw/Bend)</option>
+            <option value="hybridKey">Keyboard/Touch Assist (Space=Draw, Shift=Bend)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Primary Action Buttons -->
+      <div class="flex items-center gap-2">
+        <!-- Start Camera & Audio Engine -->
+        <button id="btnStartEngine" class="px-3.5 py-1.5 rounded-lg font-display font-bold text-xs uppercase tracking-wider bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-400 hover:to-teal-400 text-slate-950 shadow-lg shadow-cyan-500/25 flex items-center gap-1.5 transition-all cursor-pointer">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-950 animate-ping"></span>
+          <span id="btnStartText">Start Camera &amp; DSP</span>
+        </button>
+
+        <!-- Virtual Hand Simulator Toggle (For Mouse/Trackpad/No-Cam Performance) -->
+        <button id="btnVirtualSim" class="px-2.5 py-1.5 rounded-lg font-mono-tech text-xs bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/60 flex items-center gap-1.5 transition-all cursor-pointer" title="Play using Mouse/Trackpad + Keyboard even without a webcam">
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+          <span class="hidden sm:inline">Virtual Hands:</span>
+          <span id="virtualSimState" class="text-slate-400 font-bold">OFF</span>
+        </button>
+
+        <!-- Calibration Wizard Button -->
+        <button id="btnOpenCalib" class="px-2.5 py-1.5 rounded-lg font-mono-tech text-xs bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-amber-500/30 flex items-center gap-1 transition-all cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+          <span>Calibrate</span>
+        </button>
+
+        <!-- DSP & CV Settings Drawer Button -->
+        <button id="btnToggleSettings" class="p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all cursor-pointer" title="DSP & 1-Euro Filter Parameters">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-2 sm:px-4 py-2 flex flex-col gap-2.5">
+    
+    <!-- UPPER GRID: LEFT HAND DYNAMICS | WEBCAM AR HUD | RIGHT HAND PITCH & LOCK -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+
+      <!-- LEFT COLUMN: LEFT HAND (AIRFLOW, WAH-WAH, VIBRATO & TAHRIR ORNAMENTATION) -->
+      <section class="lg:col-span-3 studio-panel rounded-xl p-3 flex flex-col justify-between gap-2.5">
+        <div>
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-sm shadow-amber-400"></span>
+              <h2 class="font-display font-bold text-xs uppercase tracking-wider text-amber-300">Left Hand // Airflow &amp; تحریر</h2>
+            </div>
+            <span id="lhStatusBadge" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">WAITING</span>
+          </div>
+
+          <!-- Scale-Invariant Pinch Ratio & Breath Pressure Bar -->
+          <div class="mt-3 space-y-2">
+            <div class="flex justify-between items-baseline">
+              <span class="text-[11px] text-slate-400">Breath Pressure (Pinch Norm)</span>
+              <span id="lhPressureVal" class="font-mono-tech font-bold text-sm text-amber-400">0%</span>
+            </div>
+            <div class="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-slate-800 relative">
+              <!-- Gate threshold marker -->
+              <div id="lhGateLine" class="absolute top-0 bottom-0 w-0.5 bg-rose-500 z-10" style="left: 8%;" title="Acoustic Reed Gate"></div>
+              <div id="lhPressureBar" class="h-full rounded-full bg-gradient-to-r from-amber-600 via-amber-400 to-yellow-300 transition-none" style="width: 0%;"></div>
+            </div>
+            <div class="flex justify-between text-[10px] font-mono-tech text-slate-500">
+              <span>Raw D/L: <b id="lhRawRatio" class="text-slate-300">0.00</b></span>
+              <span>Palm Ref: <b id="lhPalmLen" class="text-slate-300">0.00</b></span>
+            </div>
+          </div>
+
+          <!-- Hand-Cupping Formant Filter ("Wah-Wah" Acoustic Chamber) -->
+          <div class="mt-3 bg-slate-950/70 rounded-lg p-2.5 border border-slate-800/80 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <span class="text-[11px] font-semibold text-slate-300">Hand-Cupping Wah Chamber</span>
+              <span id="wahFreqReadout" class="font-mono-tech text-[11px] text-cyan-400">680 Hz</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+              <div id="wahCutoffBar" class="h-full bg-gradient-to-r from-purple-500 via-cyan-400 to-emerald-400" style="width: 35%;"></div>
+            </div>
+            <p class="text-[10px] text-slate-400 leading-tight">Modulates dual Biquad Formant (450Hz–1450Hz) &amp; cover-plate lowpass.</p>
+          </div>
+
+          <!-- First Derivative Velocity & Ornamentation (تحریر / Vibrato) -->
+          <div class="mt-3 bg-slate-950/70 rounded-lg p-2.5 border border-slate-800/80 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-[11px] font-semibold text-slate-300">Pinch Velocity <span class="font-mono-tech text-[10px] text-amber-400">(dP/dt)</span></span>
+              <span id="lhVelocityReadout" class="font-mono-tech text-[11px] text-emerald-400">0.00 /s</span>
+            </div>
+            <!-- Bidirectional derivative gauge -->
+            <div class="w-full h-2.5 bg-slate-900 rounded-full relative overflow-hidden border border-slate-800">
+              <div class="absolute left-1/2 top-0 bottom-0 w-[1px] bg-slate-600"></div>
+              <div id="lhVelocityBar" class="position absolute top-0 bottom-0 bg-emerald-400" style="left: 50%; width: 0%;"></div>
+            </div>
+
+            <!-- Ornamentation Active Indicators -->
+            <div class="grid grid-cols-2 gap-1.5 pt-1">
+              <div id="badgeVibrato" class="px-2 py-1 rounded bg-slate-900 border border-slate-800 flex items-center justify-between">
+                <span class="text-[10px] text-slate-400">Vibrato (4-9Hz)</span>
+                <span id="vibratoDepthVal" class="font-mono-tech text-[10px] text-slate-500">0 ct</span>
+              </div>
+              <div id="badgeTahrir" class="px-2 py-1 rounded bg-slate-900 border border-slate-800 flex items-center justify-between">
+                <span class="text-[10px] text-slate-400">Tahrir (تحریر)</span>
+                <span id="tahrirStateText" class="font-mono-tech text-[10px] text-slate-500">IDLE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ornamentation Toggles -->
+        <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
+          <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+            <input type="checkbox" id="chkEnableTahrir" checked class="rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0">
+            <span>Auto-Tahrir Trill on Fast Flick</span>
+          </label>
+          <button id="btnSwapHands" class="text-[10px] font-mono-tech px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer" title="Invert Left/Right hand mapping">
+            ⇄ Swap L/R
+          </button>
+        </div>
+      </section>
+
+      <!-- CENTER COLUMN: WEBCAM VISION PIPELINE + AR SKELETON HUD + SPECTRUM -->
+      <section class="lg:col-span-6 studio-panel rounded-xl p-2 flex flex-col justify-between relative overflow-hidden min-h-[340px] sm:min-h-[410px]">
+        
+        <!-- Hidden raw video element for MediaPipe -->
+        <video id="webcamVideo" class="hidden" playsinline muted></video>
+
+        <!-- Interactive 60FPS AR HUD Canvas -->
+        <div id="canvasContainer" class="relative w-full h-full flex-1 rounded-lg overflow-hidden bg-slate-950 border border-slate-800/90 flex items-center justify-center">
+          <canvas id="hudCanvas" class="w-full h-full object-cover block cursor-crosshair"></canvas>
+
+          <!-- Top-Left Live Telemetry Overlay -->
+          <div class="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5 pointer-events-none">
+            <div class="px-2 py-0.5 rounded bg-slate-950/85 border border-slate-800 text-[10px] font-mono-tech flex items-center gap-1.5">
+              <span id="fpsIndicator" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span id="fpsReadout" class="text-slate-300">60 FPS</span>
+            </div>
+            <div class="px-2 py-0.5 rounded bg-slate-950/85 border border-slate-800 text-[10px] font-mono-tech text-cyan-300">
+              1-Euro: <span id="filterReadout">β=0.04 / fc=1.4Hz</span>
+            </div>
+          </div>
+
+          <!-- Top-Right Active Note Floating Pill -->
+          <div class="absolute top-2.5 right-2.5 pointer-events-none flex items-center gap-2">
+            <div id="hudActiveNoteBadge" class="px-3 py-1 rounded-lg bg-slate-950/90 border border-cyan-500/40 shadow-lg flex items-center gap-2.5">
+              <div class="text-right">
+                <div id="hudDirectionLabel" class="text-[9px] font-mono-tech uppercase tracking-wider text-cyan-400">STANDBY</div>
+                <div id="hudFreqLabel" class="text-[10px] font-mono-tech text-slate-400">0.0 Hz</div>
+              </div>
+              <div id="hudBigNote" class="font-display font-bold text-2xl text-white tracking-tight">--</div>
+            </div>
+          </div>
+
+          <!-- Initial Onboarding / Permission Prompt Overlay -->
+          <div id="camOverlayPrompt" class="absolute inset-0 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-20">
+            <div class="w-14 h-14 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center mb-3 shadow-inner">
+              <svg class="w-7 h-7 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-white mb-1">Dual-Hand Vision &amp; Free-Reed Synthesizer</h3>
+            <p class="text-xs text-slate-300 max-w-md mb-4 leading-relaxed">
+              Raise both hands in front of your webcam: <b class="text-cyan-300">Right Hand Pinch</b> selects Harmonica Hole (1–10) with magnetic hysteresis lock &amp; palm height/tilt controls <b class="text-cyan-300">Blow (دمیدن) / Draw (مکیدن) / Bend</b>. <b class="text-amber-300">Left Hand Pinch</b> controls breath pressure, Hand-Cupping Wah, and rapid <b class="text-amber-300">Tahrir (تحریر)</b> ornamentations.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <button id="btnOverlayStartCam" class="px-5 py-2.5 rounded-xl font-display font-bold text-xs uppercase tracking-wider bg-gradient-to-r from-cyan-500 to-teal-400 hover:from-cyan-400 hover:to-teal-300 text-slate-950 shadow-xl shadow-cyan-500/20 cursor-pointer transition-all">
+                Launch Webcam + Audio Engine
+              </button>
+              <button id="btnOverlayStartVirtual" class="px-4 py-2.5 rounded-xl font-mono-tech font-semibold text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 cursor-pointer transition-all">
+                Use Virtual Mouse/Key Hands (No Cam)
+              </button>
+            </div>
+            <p id="camErrorMsg" class="text-[11px] text-rose-400 font-mono-tech mt-3 hidden"></p>
+          </div>
+
+          <!-- Bottom Real-Time Oscilloscope & Harmonic Spectrum Strip inside HUD -->
+          <div class="absolute bottom-0 inset-x-0 h-14 bg-gradient-to-t from-slate-950/95 via-slate-950/60 to-transparent pointer-events-none flex items-end px-3 pb-1.5">
+            <canvas id="scopeCanvas" class="w-full h-10"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: RIGHT HAND (HOLE SELECTION, MAGNETIC SCHMITT LOCK, BLOW/DRAW & BENDING) -->
+      <section class="lg:col-span-3 studio-panel rounded-xl p-3 flex flex-col justify-between gap-2.5">
+        <div>
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-sm shadow-cyan-400"></span>
+              <h2 class="font-display font-bold text-xs uppercase tracking-wider text-cyan-300">Right Hand // Pitch &amp; Bend</h2>
+            </div>
+            <span id="rhStatusBadge" class="text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">WAITING</span>
+          </div>
+
+          <!-- Normalized Pinch & Magnetic Schmitt-Trigger Hole Lock -->
+          <div class="mt-3 space-y-2">
+            <div class="flex justify-between items-baseline">
+              <span class="text-[11px] text-slate-400">Pinch Pitch Axis (Hole 1–10)</span>
+              <span id="rhPinchVal" class="font-mono-tech font-bold text-sm text-cyan-400">Hole 4</span>
+            </div>
+
+            <!-- Visual 10-Hole Hysteresis Lock Track -->
+            <div class="w-full h-5 bg-slate-950 rounded-lg overflow-hidden p-0.5 border border-slate-800 relative flex">
+              <!-- 10 segment markers -->
+              <div class="w-full h-full grid grid-cols-10 divide-x divide-slate-800/80 relative z-10 pointer-events-none">
+                <div class="flex items-center justify-center text-[9px] font-mono-tech text-slate-500">1</div>
+                <div class="flex items-center justify-center text-[9px] font-mono-tech text-slate-500">2</div>
+                <div class="flex items-center justify-center text-[9px] font-mono-tech text-slate-500">3</div>
+                <div class="flex items-center justify-center text-[9px] font-mono-tech text-slate-500">4</div>
+                <div class="flex items-center justify-center text-[9px] font-mono-tech text-slate-500">5</div>
+                <div class="flex items-center justify-center text-[9px] font-mono-tech text-slate-500">6</div>
+                <div class="flex items-center justify-center text-[9px] font-mono-tech text-slate-500">7</div>
+                <div class="flex items-center justify-center text-[9px] font-mono-tech text-slate-500">8</div>
+                <div class="flex items-center justify-center text-[9px] font-mono-tech text-slate-500">9</div>
+                <div class="flex items-center justify-center text-[9px] font-mono-tech text-slate-500">10</div>
+              </div>
+              <!-- Locked Hole Hysteresis Window Highlight -->
+              <div id="rhLockWindow" class="absolute top-0.5 bottom-0.5 bg-cyan-500/25 border border-cyan-400/70 rounded transition-all duration-75" style="left: 30%; width: 10%;"></div>
+              <!-- Live Continuous Pinch Cursor -->
+              <div id="rhPinchCursor" class="absolute top-0 bottom-0 w-1 bg-white shadow-[0_0_8px_#fff] z-20" style="left: 35%;"></div>
+            </div>
+
+            <div class="flex justify-between text-[10px] font-mono-tech text-slate-500">
+              <span>Raw D/L: <b id="rhRawRatio" class="text-slate-300">0.00</b></span>
+              <span>Hysteresis: <b id="rhHystReadout" class="text-emerald-400">LOCKED (±2.2%)</b></span>
+            </div>
+          </div>
+
+          <!-- Blow (دمیدن) / Draw (مکیدن) & Continuous Reed Bending Gauge -->
+          <div class="mt-3 bg-slate-950/70 rounded-lg p-2.5 border border-slate-800/80 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-[11px] font-semibold text-slate-300">Airflow Direction &amp; Bend</span>
+              <span id="rhDirectionBadge" class="font-mono-tech font-bold text-[11px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">↑ BLOW (دمیدن)</span>
+            </div>
+
+            <!-- 3-Zone Visual Bar: BLOW | DRAW | BEND (-1, -2, -3 st) -->
+            <div class="w-full h-3 bg-slate-900 rounded-full relative overflow-hidden border border-slate-800 flex">
+              <div class="w-5/12 h-full bg-cyan-500/20 border-r border-slate-700 flex items-center justify-center text-[8px] font-mono-tech text-cyan-300">↑ BLOW</div>
+              <div class="w-4/12 h-full bg-amber-500/20 border-r border-slate-700 flex items-center justify-center text-[8px] font-mono-tech text-amber-300">↓ DRAW</div>
+              <div class="w-3/12 h-full bg-rose-500/25 flex items-center justify-center text-[8px] font-mono-tech text-rose-300">↓' BEND</div>
+              <!-- Cursor -->
+              <div id="rhVerticalCursor" class="absolute top-0 bottom-0 w-1.5 bg-white rounded-full shadow-[0_0_8px_#fff]" style="left: 25%;"></div>
+            </div>
+
+            <!-- Continuous Semitone Bend Readout -->
+            <div class="flex justify-between items-center text-[10px] font-mono-tech">
+              <span class="text-slate-400">Reed Bend Depth: <b id="rhBendSemitones" class="text-rose-400">0.00 st</b></span>
+              <span class="text-slate-400">Max Hole Bend: <b id="rhMaxHoleBend" class="text-slate-300">-1.0 st</b></span>
+            </div>
+          </div>
+
+          <!-- Quick Manual Override / Foot-Pedal Keyboard Bar -->
+          <div class="mt-2.5 bg-slate-900/60 rounded-lg p-2 border border-slate-800/70">
+            <div class="text-[10px] font-mono-tech text-slate-400 mb-1.5 flex justify-between">
+              <span>INSTANT ARTICULATION OVERRIDE</span>
+              <span class="text-slate-500">[Space / Shift / Z]</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button id="btnForceBlow" class="py-1 rounded font-mono-tech text-[10px] bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 cursor-pointer">↑ BLOW</button>
+              <button id="btnForceDraw" class="py-1 rounded font-mono-tech text-[10px] bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 cursor-pointer">↓ DRAW</button>
+              <button id="btnForceTahrir" class="py-1 rounded font-mono-tech text-[10px] bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 cursor-pointer">تحریر TRILL</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scale Quantize & Tremolo Quick Toggle -->
+        <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px]">
+          <label class="flex items-center gap-1.5 text-slate-300 cursor-pointer">
+            <input type="checkbox" id="chkMagneticLock" checked class="rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0">
+            <span>Schmitt Magnetic Note-Lock</span>
+          </label>
+          <span id="activeScaleNoteCount" class="font-mono-tech text-[10px] text-cyan-400">10 Holes</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- MIDDLE SECTION: INTERACTIVE TABLATURE PLAYER (5 BUILT-IN REAL PIECES) -->
+    <section class="studio-panel rounded-xl p-2.5 sm:p-3 border border-slate-800/90">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        
+        <!-- Song Selector & Transport Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+            <span class="font-display font-bold text-xs uppercase tracking-wider text-white">Performance Tablature</span>
+          </div>
+
+          <select id="selectSong" class="bg-slate-900 border border-slate-700 text-amber-300 font-mono-tech text-xs rounded-lg px-2.5 py-1 focus:outline-none cursor-pointer">
+            <option value="ode">1. Ode to Joy — Beethoven (Classic Melodic)</option>
+            <option value="bellaciao">2. Bella Ciao — Folk Anthem (Expressive &amp; تحریر)</option>
+            <option value="amazinggrace">3. Amazing Grace — Gospel Ballad (Sustained Wah)</option>
+            <option value="bluesjam">4. Chicago Crossroads Blues — Cross Harp Bends</option>
+            <option value="risingsun">5. House of the Rising Sun — Folk Arpeggio</option>
+          </select>
+
+          <div class="flex items-center gap-1">
+            <button id="btnTabPlay" class="px-3 py-1 rounded-lg font-mono-tech font-bold text-xs bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 cursor-pointer transition-all">
+              <span id="tabPlayIcon">▶</span> <span id="tabPlayText">Play Tab</span>
+            </button>
+            <button id="btnTabReset" class="px-2 py-1 rounded-lg font-mono-tech text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer" title="Restart Piece">
+              ↺
+            </button>
+          </div>
+        </div>
+
+        <!-- Practice Mode ("Wait For Note") & Tempo Control -->
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-800">
+            <input type="checkbox" id="chkWaitForNote" checked class="rounded bg-slate-950 border-slate-700 text-emerald-500 focus:ring-0">
+            <span>Wait For My Note (Interactive Coach)</span>
+          </label>
+
+          <div class="flex items-center gap-2 bg-slate-900/90 px-2.5 py-1 rounded-lg border border-slate-800">
+            <span class="text-[10px] font-mono-tech text-slate-400">SPEED</span>
+            <input type="range" id="sliderTabSpeed" min="0.5" max="1.6" step="0.05" value="1.0" class="w-20">
+            <span id="tabSpeedVal" class="text-[11px] font-mono-tech text-cyan-300">100%</span>
+          </div>
+
+          <div class="font-mono-tech text-xs bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800">
+            Score: <b id="tabScoreVal" class="text-emerald-400">0</b> <span class="text-slate-600">|</span> Streak: <b id="tabStreakVal" class="text-amber-400">0</b>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scrolling Tablature Canvas / Ribbon -->
+      <div class="relative w-full h-20 bg-slate-950 rounded-lg border border-slate-800/90 overflow-hidden">
+        <canvas id="tabCanvas" class="w-full h-full block"></canvas>
+        <!-- Target Hit Zone Reticle Overlay -->
+        <div class="absolute top-0 bottom-0 left-[18%] w-16 -ml-8 border-x-2 border-amber-400/60 bg-amber-400/5 pointer-events-none flex flex-col justify-between items-center py-0.5">
+          <span class="text-[8px] font-mono-tech uppercase tracking-widest text-amber-300 bg-slate-950/90 px-1 rounded">NOW</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+        </div>
+        <!-- Live Coach Instruction Pill -->
+        <div id="tabCoachHint" class="absolute right-3 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-lg bg-slate-900/95 border border-slate-700 text-xs font-mono-tech text-slate-200 pointer-events-none shadow-lg">
+          Press <b class="text-emerald-400">▶ Play Tab</b> or pinch any hole to perform!
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM SECTION: INTERACTIVE 10-HOLE HARMONICA HARDWARE GRAPHIC -->
+    <section class="studio-panel rounded-xl p-3 border border-slate-800/90">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-display font-bold uppercase tracking-wider text-slate-200">10-Hole Free-Reed Comb Visualizer</span>
+          <span class="text-[11px] text-slate-400 hidden sm:inline">(Controlled via Right-Hand Pinch or Click/Drag directly to audition reeds)</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-mono-tech">
+          <span class="flex items-center gap-1 text-cyan-300"><span class="w-2 h-2 rounded-full bg-cyan-400"></span> ↑ BLOW (دمیدن)</span>
+          <span class="flex items-center gap-1 text-amber-300"><span class="w-2 h-2 rounded-full bg-amber-400"></span> ↓ DRAW (مکیدن)</span>
+          <span class="flex items-center gap-1 text-rose-400"><span class="w-2 h-2 rounded-full bg-rose-500"></span> ↓' REED BEND</span>
+        </div>
+      </div>
+
+      <!-- Metallic Upper Coverplate -->
+      <div class="harmonica-coverplate h-3.5 rounded-t-xl mx-2 flex items-center justify-between px-6 text-[9px] font-mono-tech text-slate-900 font-bold tracking-widest">
+        <span>HARMONIX PRO // BRASS REED PHYSICAL MODEL</span>
+        <span id="coverplateKeyLabel">KEY OF C • RICHTER TUNING</span>
+      </div>
+
+      <!-- 10-Hole Brass Comb Container -->
+      <div id="harmonicaHolesGrid" class="harmonica-comb rounded-lg p-2 sm:p-3 grid grid-cols-5 sm:grid-cols-10 gap-2 relative shadow-2xl">
+        <!-- Dynamically populated by JS with Holes 1 to 10 -->
+      </div>
+
+      <!-- Metallic Lower Coverplate -->
+      <div class="harmonica-coverplate h-2.5 rounded-b-xl mx-2"></div>
+    </section>
+
+  </main>
+
+  <!-- CALIBRATION WIZARD MODAL -->
+  <div id="modalCalibration" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="studio-panel max-w-lg w-full rounded-2xl p-5 border border-cyan-500/30 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="font-display font-bold text-base text-white">Scale-Invariant Pinch Calibration Wizard</h3>
+          <p class="text-xs text-slate-400">Calibrates normalized Thumb-Index ratio <span class="font-mono-tech text-cyan-300">D(4,8) / L(0,9)</span> for your hand anatomy</p>
+        </div>
+        <button id="btnCloseCalib" class="text-slate-400 hover:text-white p-1 cursor-pointer">✕</button>
+      </div>
+
+      <!-- Live Telemetry Preview inside Calibration -->
+      <div class="grid grid-cols-2 gap-3 bg-slate-950 p-3 rounded-xl border border-slate-800 font-mono-tech text-xs">
+        <div class="space-y-1">
+          <div class="text-amber-400 font-bold">LEFT HAND (Airflow/Wah)</div>
+          <div class="text-slate-400">Live Ratio: <b id="calLhLive" class="text-white">0.000</b></div>
+          <div class="text-slate-500 text-[11px]">Range: [<span id="calLhMin">0.18</span> – <span id="calLhMax">1.15</span>]</div>
+        </div>
+        <div class="space-y-1">
+          <div class="text-cyan-400 font-bold">RIGHT HAND (Hole/Pitch)</div>
+          <div class="text-slate-400">Live Ratio: <b id="calRhLive" class="text-white">0.000</b></div>
+          <div class="text-slate-500 text-[11px]">Range: [<span id="calRhMin">0.18</span> – <span id="calRhMax">1.15</span>]</div>
+        </div>
+      </div>
+
+      <!-- Step-by-Step Capture Buttons -->
+      <div class="space-y-2.5">
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-white">Step 1: Fully Closed Pinch (0.0)</div>
+            <div class="text-[11px] text-slate-400">Touch Thumb Tip (4) &amp; Index Tip (8) together on both hands.</div>
+          </div>
+          <button id="btnCaptureClosed" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 font-mono-tech text-xs whitespace-nowrap cursor-pointer">
+            Capture 0.0
+          </button>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-white">Step 2: Fully Open Pinch (1.0)</div>
+            <div class="text-[11px] text-slate-400">Spread Thumb (4) &amp; Index (8) comfortably wide on both hands.</div>
+          </div>
+          <button id="btnCaptureOpen" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-mono-tech text-xs whitespace-nowrap cursor-pointer">
+            Capture 1.0
+          </button>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-white">Step 3: Neutral Right-Hand Blow/Draw Horizon</div>
+            <div class="text-[11px] text-slate-400">Hold Right Hand at your comfortable center height for Blow/Draw transition.</div>
+          </div>
+          <button id="btnCaptureHorizon" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-mono-tech text-xs whitespace-nowrap cursor-pointer">
+            Set Horizon
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+        <button id="btnResetCalibDefaults" class="text-xs font-mono-tech text-slate-400 hover:text-slate-200 cursor-pointer">Reset Factory Defaults</button>
+        <button id="btnDoneCalib" class="px-4 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-display font-bold text-xs uppercase cursor-pointer">Save &amp; Return</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DSP & 1-EURO CV SETTINGS DRAWER MODAL -->
+  <div id="modalSettings" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="studio-panel max-w-2xl w-full rounded-2xl p-5 border border-slate-700 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="font-display font-bold text-base text-white">1-Euro Filter CV &amp; Free-Reed Physical Modeling Parameters</h3>
+          <p class="text-xs text-slate-400">Real-time tuning of signal smoothing, hysteresis note-lock, and brass reed acoustics</p>
+        </div>
+        <button id="btnCloseSettings" class="text-slate-400 hover:text-white p-1 cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <!-- Vision & 1-Euro Filter Controls -->
+        <div class="space-y-3 bg-slate-950/70 p-3.5 rounded-xl border border-slate-800">
+          <div class="font-display font-bold text-cyan-400 uppercase tracking-wider">Computer Vision &amp; 1-Euro Filter</div>
+          
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">1-Euro Min Cutoff (<span class="font-mono-tech">fc_min</span>)</span>
+              <span id="valMinCutoff" class="font-mono-tech text-cyan-300">1.40 Hz</span>
+            </div>
+            <input type="range" id="sliderMinCutoff" min="0.3" max="4.0" step="0.1" value="1.4" class="w-full">
+            <p class="text-[10px] text-slate-500 mt-0.5">Lower = more jitter suppression during slow sustained notes.</p>
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">1-Euro Speed Coefficient (<span class="font-mono-tech">β</span>)</span>
+              <span id="valBeta" class="font-mono-tech text-cyan-300">0.040</span>
+            </div>
+            <input type="range" id="sliderBeta" min="0.001" max="0.200" step="0.005" value="0.040" class="w-full">
+            <p class="text-[10px] text-slate-500 mt-0.5">Higher = faster zero-latency snap during rapid trills.</p>
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">Schmitt Hysteresis Deadzone</span>
+              <span id="valHysteresis" class="font-mono-tech text-emerald-300">2.2%</span>
+            </div>
+            <input type="range" id="sliderHysteresis" min="0.0" max="0.055" step="0.002" value="0.022" class="w-full">
+            <p class="text-[10px] text-slate-500 mt-0.5">Prevents accidental hole jumping from finger micro-tremors.</p>
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">Pinch Sensitivity Curve (<span class="font-mono-tech">γ</span>)</span>
+              <span id="valGamma" class="font-mono-tech text-amber-300">1.00</span>
+            </div>
+            <input type="range" id="sliderGamma" min="0.6" max="1.8" step="0.05" value="1.0" class="w-full">
+          </div>
+        </div>
+
+        <!-- Physical Modeling Audio DSP Controls -->
+        <div class="space-y-3 bg-slate-950/70 p-3.5 rounded-xl border border-slate-800">
+          <div class="font-display font-bold text-amber-400 uppercase tracking-wider">Free-Reed Acoustic Engine</div>
+          
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">Brass Reed Saturation (Tanh Drive)</span>
+              <span id="valReedDrive" class="font-mono-tech text-amber-300">65%</span>
+            </div>
+            <input type="range" id="sliderReedDrive" min="0.1" max="1.5" step="0.05" value="0.65" class="w-full">
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">Comb Air Turbulence Noise</span>
+              <span id="valBreathNoise" class="font-mono-tech text-amber-300">35%</span>
+            </div>
+            <input type="range" id="sliderBreathNoise" min="0.0" max="1.0" step="0.05" value="0.35" class="w-full">
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">Metallic Reed Attack "Chiff"</span>
+              <span id="valReedChiff" class="font-mono-tech text-amber-300">55%</span>
+            </div>
+            <input type="range" id="sliderReedChiff" min="0.0" max="1.0" step="0.05" value="0.55" class="w-full">
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">Stereo Room Reverb Mix</span>
+              <span id="valReverbMix" class="font-mono-tech text-cyan-300">28%</span>
+            </div>
+            <input type="range" id="sliderReverbMix" min="0.0" max="0.8" step="0.02" value="0.28" class="w-full">
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-800">
+        <button id="btnDoneSettings" class="px-5 py-1.5 rounded-lg bg-cyan-500 text-slate-950 font-display font-bold text-xs uppercase cursor-pointer">Close Panel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /***************************************************************************
+     * 1. MATHEMATICAL SIGNAL PROCESSING: 1-EURO FILTER & SCHMITT HYSTERESIS
+     * Eliminates webcam jitter at low velocities while preserving zero-latency
+     * response during rapid musical articulations, trills, and hand-wah swells.
+     ***************************************************************************/
+    class LowPassFilter {
+      constructor(alpha, initVal = 0) {
+        this.y = initVal;
+        this.s = initVal;
+        this.initialized = false;
+        this.setAlpha(alpha);
+      }
+      setAlpha(alpha) {
+        this.alpha = Math.max(0.0001, Math.min(1.0, alpha));
+      }
+      filter(value) {
+        if (!this.initialized) {
+          this.s = value;
+          this.y = value;
+          this.initialized = true;
+          return value;
+        }
+        this.y = value;
+        this.s = this.alpha * value + (1.0 - this.alpha) * this.s;
+        return this.s;
+      }
+      FilterWithAlpha(value, alpha) {
+        this.setAlpha(alpha);
+        return this.filter(value);
+      }
+      lastValue() {
+        return this.y;
+      }
+    }
+
+    class OneEuroFilter {
+      constructor(minCutoff = 1.4, beta = 0.04, dCutoff = 1.0) {
+        this.minCutoff = minCutoff;
+        this.beta = beta;
+        this.dCutoff = dCutoff;
+        this.xFilter = new LowPassFilter(1.0);
+        this.dxFilter = new LowPassFilter(1.0);
+        this.lastTime = null;
+        this.lastDerivative = 0;
+      }
+
+      alpha(cutoff, dt) {
+        const tau = 1.0 / (2.0 * Math.PI * cutoff);
+        return 1.0 / (1.0 + tau / Math.max(0.001, dt));
+      }
+
+      filter(value, timestampSec) {
+        if (this.lastTime === null) {
+          this.lastTime = timestampSec;
+          this.lastDerivative = 0;
+          return this.xFilter.FilterWithAlpha(value, 1.0);
+        }
+        const dt = Math.max(0.001, timestampSec - this.lastTime);
+        this.lastTime = timestampSec;
+
+        const prevX = this.xFilter.initialized ? this.xFilter.s : value;
+        const dx = (value - prevX) / dt;
+        const edx = this.dxFilter.FilterWithAlpha(dx, this.alpha(this.dCutoff, dt));
+        this.lastDerivative = edx;
+
+        const cutoff = this.minCutoff + this.beta * Math.abs(edx);
+        return this.xFilter.FilterWithAlpha(value, this.alpha(cutoff, dt));
+      }
+
+      getDerivative() {
+        return this.lastDerivative;
+      }
+    }
+
+    /**
+     * Schmitt-Trigger Magnetic Note-Lock Selector
+     * Prevents micro-tremors in the right-hand pinch from jumping between adjacent holes.
+     */
+    class SchmittNoteSelector {
+      constructor(numHoles = 10, hysteresis = 0.022) {
+        this.numHoles = numHoles;
+        this.hysteresis = hysteresis;
+        this.currentHole = 4; // 1-indexed (1..10)
+      }
+
+      update(normPinch, enabled = true) {
+        const clamped = Math.max(0.0, Math.min(0.9999, normPinch));
+        const step = 1.0 / this.numHoles;
+
+        if (!enabled) {
+          this.currentHole = Math.floor(clamped * this.numHoles) + 1;
+          return this.currentHole;
+        }
+
+        // Current hole bounds [lowBound, highBound]
+        const idx = this.currentHole - 1;
+        const lowBound = idx * step - this.hysteresis;
+        const highBound = (idx + 1) * step + this.hysteresis;
+
+        if (clamped < lowBound || clamped > highBound) {
+          // Crossed outside hysteresis window -> snap to new hole
+          this.currentHole = Math.max(1, Math.min(this.numHoles, Math.floor(clamped * this.numHoles) + 1));
+        }
+        return this.currentHole;
+      }
+    }
+
+    /***************************************************************************
+     * 2. MUSICAL TUNING ARCHITECTURE (ALL 12 KEYS & MULTIPLE TUNING SYSTEMS)
+     * Defines exact semitone offsets above Key root (MIDI 60 = C4) for each of
+     * the 10 holes: Blow, Draw, and physical maximum Bend range in semitones.
+     ***************************************************************************/
+    const KEY_SEMITONE_OFFSETS = {
+      'G': -5, 'Ab': -4, 'A': -3, 'Bb': -2, 'B': -1,
+      'C': 0, 'Db': 1, 'D': 2, 'Eb': 3, 'E': 4, 'F': 5, 'F#': 6
+    };
+
+    const NOTE_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+    const TUNING_SYSTEMS = {
+      // Standard 10-Hole Richter Diatonic
+      richter: {
+        name: '10-Hole Richter Diatonic',
+        blow: [0, 4, 7, 12, 16, 19, 24, 28, 31, 36], // C4 E4 G4 C5 E5 G5 C6 E6 G6 C7
+        draw: [2, 7, 11, 14, 17, 21, 23, 26, 29, 33], // D4 G4 B4 D5 F5 A5 B5 D6 F6 A6
+        maxBend: [1, 2, 3, 1, 0.4, 1, 0.4, 1, 1, 2] // Authentic semitone bends per hole
+      },
+      // Lee Oskar / Melody Maker Country-Lead Tuning (effortless major/minor melodies)
+      melodymaker: {
+        name: '10-Hole Melody Maker',
+        blow: [0, 4, 9, 12, 16, 19, 24, 28, 31, 36],
+        draw: [2, 7, 11, 14, 18, 21, 23, 26, 30, 33],
+        maxBend: [1, 2, 2, 1, 1, 1, 0.5, 1, 1, 2]
+      },
+      // Persian Hijaz / Phrygian Dominant Tuning for authentic Tahrir (تحریر) melodies
+      hijaz: {
+        name: 'Persian Hijaz / Phrygian (تحریر)',
+        blow: [0, 4, 7, 12, 16, 19, 24, 28, 31, 36],
+        draw: [1, 5, 10, 13, 17, 20, 22, 25, 29, 32],
+        maxBend: [1, 1, 2, 1, 1, 1, 1, 1, 1, 2]
+      },
+      // Quantized Blues Scale Lock
+      blueslock: {
+        name: 'Quantized Blues Scale Lock',
+        blow: [0, 3, 5, 7, 10, 12, 15, 17, 19, 24],
+        draw: [3, 5, 6, 7, 10, 12, 15, 18, 19, 22],
+        maxBend: [1, 2, 2, 1, 1, 1, 1, 1, 1, 2]
+      }
+    };
+
+    function midiToFreq(midiFloat) {
+      return 440.0 * Math.pow(2.0, (midiFloat - 69.0) / 12.0);
+    }
+
+    function midiToNoteName(midiFloat) {
+      const rounded = Math.round(midiFloat);
+      const name = NOTE_NAMES[((rounded % 12) + 12) % 12];
+      const octave = Math.floor(rounded / 12) - 1;
+      return `${name}${octave}`;
+    }
+
+    /***************************************************************************
+     * 3. REALISTIC ACOUSTIC SYNTHESIS ENGINE (WEB AUDIO API PHYSICAL MODELING)
+     * - Custom Brass Free-Reed PeriodicWave (32 harmonics) + Sympathetic Reed 2
+     * - Non-linear Asymmetric tanh WaveShaperNode driven by Left-Hand Airflow
+     * - Dual Bandpass Breath & Comb Turbulence Generator
+     * - Mechanical Reed Attack "Chiff" Transient + Pitch-Pressure Coupling
+     * - Dual Hand-Cupping Formant Filter Bank (450Hz-1450Hz) + Cover Lowpass
+     * - Studio Optical Compressor + Algorithmic Stereo Room Convolution Reverb
+     ***************************************************************************/
+    class HarmonicaPhysicalEngine {
+      constructor() {
+        this.ctx = null;
+        this.isStarted = false;
+
+        // DSP user parameters
+        this.params = {
+          reedDrive: 0.65,
+          breathNoiseLevel: 0.35,
+          reedChiffLevel: 0.55,
+          reverbMix: 0.28
+        };
+
+        this.currentFreq = 261.63;
+        this.lastHole = -1;
+        this.lastDirection = 'blow';
+        this.gateOpen = false;
+      }
+
+      async init() {
+        if (this.isStarted) {
+          if (this.ctx.state === 'suspended') await this.ctx.resume();
+          return;
+        }
+
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx({ latencyHint: 'interactive' });
+
+        // 1. Construct Custom Brass Free-Reed PeriodicWave (Rich odd & even harmonics)
+        const numHarmonics = 32;
+        const real = new Float32Array(numHarmonics);
+        const imag = new Float32Array(numHarmonics);
+        real[0] = 0;
+        imag[0] = 0;
+        // Measured harmonic profile of a brass Hohner free reed
+        const harmonicWeights = [
+          0, 1.00, 0.78, 0.64, 0.45, 0.38, 0.28, 0.22, 0.16, 0.14,
+          0.11, 0.09, 0.07, 0.06, 0.05, 0.04, 0.035, 0.03, 0.025, 0.02,
+          0.016, 0.012, 0.01, 0.008, 0.006, 0.005, 0.004, 0.003, 0.002, 0.002, 0.001, 0.001
+        ];
+        for (let i = 1; i < numHarmonics; i++) {
+          const w = harmonicWeights[i] || (1.0 / (i * i));
+          // Alternate phase slightly to mimic cantilevered reed tip motion
+          real[i] = w * Math.cos(i * 0.25);
+          imag[i] = w * Math.sin(i * 0.25);
+        }
+        this.reedWave = this.ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+
+        // 2. Reed Oscillators
+        this.oscPrimary = this.ctx.createOscillator();
+        this.oscPrimary.setPeriodicWave(this.reedWave);
+
+        this.oscSecondary = this.ctx.createOscillator();
+        this.oscSecondary.setPeriodicWave(this.reedWave);
+        this.oscSecondary.detune.value = 3.2; // Natural acoustic beating between slot & cover
+
+        this.oscSubComb = this.ctx.createOscillator();
+        this.oscSubComb.type = 'triangle';
+
+        this.gainPrimary = this.ctx.createGain();
+        this.gainSecondary = this.ctx.createGain();
+        this.gainSubComb = this.ctx.createGain();
+        this.gainPrimary.gain.value = 0.65;
+        this.gainSecondary.gain.value = 0.32;
+        this.gainSubComb.gain.value = 0.12;
+
+        // 3. Pre-Drive Excitation Gain (Controlled by Left Hand Airflow)
+        this.excitationGain = this.ctx.createGain();
+        this.excitationGain.gain.value = 0.0;
+
+        // 4. Non-Linear Free-Reed Saturation (Asymmetric Tanh WaveShaper)
+        this.waveShaper = this.ctx.createWaveShaper();
+        this.waveShaper.oversample = '2x';
+        this.updateWaveShaperCurve(this.params.reedDrive);
+
+        // 5. Breath & Comb Air Turbulence Generator (Pink/White Noise + Dual Bandpass)
+        this.noiseNode = this.createPinkWhiteNoiseNode();
+        this.turbulenceFilterPitch = this.ctx.createBiquadFilter();
+        this.turbulenceFilterPitch.type = 'bandpass';
+        this.turbulenceFilterPitch.frequency.value = 523.25;
+        this.turbulenceFilterPitch.Q.value = 3.2;
+
+        this.turbulenceFilterAir = this.ctx.createBiquadFilter();
+        this.turbulenceFilterAir.type = 'bandpass';
+        this.turbulenceFilterAir.frequency.value = 2350;
+        this.turbulenceFilterAir.Q.value = 1.4;
+
+        this.turbulenceGain = this.ctx.createGain();
+        this.turbulenceGain.gain.value = 0.0;
+
+        // 6. Hand-Cupping Formant Filter Bank (Driven by Left Hand Pinch & Wah Velocity)
+        this.formantFilter1 = this.ctx.createBiquadFilter();
+        this.formantFilter1.type = 'peaking';
+        this.formantFilter1.frequency.value = 720;
+        this.formantFilter1.Q.value = 3.8;
+        this.formantFilter1.gain.value = 8.5;
+
+        this.formantFilter2 = this.ctx.createBiquadFilter();
+        this.formantFilter2.type = 'peaking';
+        this.formantFilter2.frequency.value = 1650;
+        this.formantFilter2.Q.value = 2.6;
+        this.formantFilter2.gain.value = 4.5;
+
+        this.cupLowpass = this.ctx.createBiquadFilter();
+        this.cupLowpass.type = 'lowpass';
+        this.cupLowpass.frequency.value = 2800;
+        this.cupLowpass.Q.value = 1.2;
+
+        // 7. Post-Envelope Voice VCA
+        this.voiceVCA = this.ctx.createGain();
+        this.voiceVCA.gain.value = 0.0;
+
+        // 8. Master Studio Compressor + Stereo Room Convolution Reverb + Analyser
+        this.compressor = this.ctx.createDynamicsCompressor();
+        this.compressor.threshold.value = -18;
+        this.compressor.knee.value = 10;
+        this.compressor.ratio.value = 4.0;
+        this.compressor.attack.value = 0.005;
+        this.compressor.release.value = 0.14;
+
+        this.convolver = this.ctx.createConvolver();
+        this.convolver.buffer = this.createRoomImpulseResponse(1.6, 2.8);
+        this.reverbWetGain = this.ctx.createGain();
+        this.reverbDryGain = this.ctx.createGain();
+        this.updateReverbMix(this.params.reverbMix);
+
+        this.analyser = this.ctx.createAnalyser();
+        this.analyser.fftSize = 1024;
+        this.analyser.smoothingTimeConstant = 0.78;
+
+        // Connect Reed Exciter Graph
+        this.oscPrimary.connect(this.gainPrimary);
+        this.oscSecondary.connect(this.gainSecondary);
+        this.oscSubComb.connect(this.gainSubComb);
+
+        this.gainPrimary.connect(this.excitationGain);
+        this.gainSecondary.connect(this.excitationGain);
+        this.gainSubComb.connect(this.excitationGain);
+
+        this.excitationGain.connect(this.waveShaper);
+
+        // Connect Breath Turbulence Graph
+        this.noiseNode.connect(this.turbulenceFilterPitch);
+        this.noiseNode.connect(this.turbulenceFilterAir);
+        this.turbulenceFilterPitch.connect(this.turbulenceGain);
+        this.turbulenceFilterAir.connect(this.turbulenceGain);
+
+        // Sum Reed + Turbulence into Hand-Cupping Formant Bank
+        this.waveShaper.connect(this.formantFilter1);
+        this.turbulenceGain.connect(this.formantFilter1);
+
+        this.formantFilter1.connect(this.formantFilter2);
+        this.formantFilter2.connect(this.cupLowpass);
+        this.cupLowpass.connect(this.voiceVCA);
+
+        // Master Chain
+        this.voiceVCA.connect(this.reverbDryGain);
+        this.voiceVCA.connect(this.convolver);
+        this.convolver.connect(this.reverbWetGain);
+
+        this.reverbDryGain.connect(this.compressor);
+        this.reverbWetGain.connect(this.compressor);
+        this.compressor.connect(this.analyser);
+        this.analyser.connect(this.ctx.destination);
+
+        // Start continuous oscillators
+        const now = this.ctx.currentTime;
+        this.oscPrimary.start(now);
+        this.oscSecondary.start(now);
+        this.oscSubComb.start(now);
+        this.noiseNode.start(now);
+
+        this.isStarted = true;
+      }
+
+      updateWaveShaperCurve(driveAmount = 0.65) {
+        if (!this.waveShaper) return;
+        const samples = 4096;
+        const curve = new Float32Array(samples);
+        const k = 1.2 + driveAmount * 5.5;
+        for (let i = 0; i < samples; i++) {
+          const x = (i * 2) / samples - 1;
+          // Asymmetric brass reed transfer function (produces both even & odd harmonics)
+          curve[i] = Math.tanh(k * x + 0.18 * x * x) / Math.tanh(k);
+        }
+        this.waveShaper.curve = curve;
+      }
+
+      updateReverbMix(wetAmount = 0.28) {
+        if (!this.reverbWetGain || !this.reverbDryGain) return;
+        this.reverbWetGain.gain.value = wetAmount;
+        this.reverbDryGain.gain.value = 1.0 - wetAmount * 0.35;
+      }
+
+      createPinkWhiteNoiseNode() {
+        const bufferSize = this.ctx.sampleRate * 3;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const output = buffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
+          b6 = white * 0.115926;
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+        return noise;
+      }
+
+      createRoomImpulseResponse(durationSec = 1.6, decay = 2.8) {
+        const rate = this.ctx.sampleRate;
+        const length = Math.floor(rate * durationSec);
+        const impulse = this.ctx.createBuffer(2, length, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = impulse.getChannelData(ch);
+          for (let i = 0; i < length; i++) {
+            const t = i / length;
+            // Early reflections + warm diffuse tail
+            const early = i < rate * 0.04 && i % 180 === 0 ? 0.5 : 1.0;
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, decay) * early * 0.5;
+          }
+        }
+        return impulse;
+      }
+
+      /**
+       * Emulates the mechanical brass reed tongue transient "chiff" when switching holes
+       * or articulating a new breath attack.
+       */
+      triggerReedChiff(freq, pressure) {
+        if (!this.isStarted || this.params.reedChiffLevel <= 0.01) return;
+        const now = this.ctx.currentTime;
+
+        const chiffOsc = this.ctx.createOscillator();
+        const chiffGain = this.ctx.createGain();
+        chiffOsc.type = 'triangle';
+        // Metallic upper partial of the reed tongue
+        chiffOsc.frequency.setValueAtTime(freq * 4.2, now);
+        chiffOsc.frequency.exponentialRampToValueAtTime(freq * 2.0, now + 0.024);
+
+        const peak = Math.min(0.28, pressure * 0.25 * this.params.reedChiffLevel);
+        chiffGain.gain.setValueAtTime(peak, now);
+        chiffGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
+
+        chiffOsc.connect(chiffGain);
+        chiffGain.connect(this.formantFilter1);
+
+        chiffOsc.start(now);
+        chiffOsc.stop(now + 0.028);
+      }
+
+      /**
+       * Real-time 60Hz parameter update from Dual-Hand Vision State
+       */
+      updateFrame({
+        targetFreq,
+        hole,
+        direction,
+        bendSemitones,
+        breathPressure,
+        wahPosition,
+        vibratoCents,
+        tahrirActive,
+        tahrirSemitoneOffset
+      }) {
+        if (!this.isStarted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const gateThreshold = 0.06;
+
+        if (breathPressure < gateThreshold) {
+          // Close acoustic reed valve smoothly
+          this.excitationGain.gain.setTargetAtTime(0.0, now, 0.018);
+          this.voiceVCA.gain.setTargetAtTime(0.0, now, 0.022);
+          this.turbulenceGain.gain.setTargetAtTime(0.0, now, 0.015);
+          this.gateOpen = false;
+          return;
+        }
+
+        // Normalize effective airflow above gate
+        const normAir = Math.min(1.0, (breathPressure - gateThreshold) / (1.0 - gateThreshold));
+
+        // Check if we articulated a new hole, direction, or attack transient
+        const holeChanged = hole !== this.lastHole || direction !== this.lastDirection;
+        if (!this.gateOpen || holeChanged) {
+          this.triggerReedChiff(targetFreq, normAir);
+          this.lastHole = hole;
+          this.lastDirection = direction;
+          this.gateOpen = true;
+        }
+
+        // Physics-based pitch-pressure coupling (high pressure flattens free reed slightly by up to -8 cents)
+        const pressureFlattenCents = -7.5 * (normAir * normAir);
+        const tahrirCents = tahrirActive ? (tahrirSemitoneOffset * 100.0) : 0.0;
+        const totalCentsOffset = vibratoCents + pressureFlattenCents + tahrirCents;
+
+        const effectiveFreq = targetFreq * Math.pow(2.0, totalCentsOffset / 1200.0);
+        this.currentFreq = effectiveFreq;
+
+        // Smooth glide time: faster on Tahrir or same-hole bend, snappy on hole switch
+        const pitchTimeConst = tahrirActive ? 0.005 : 0.010;
+        this.oscPrimary.frequency.setTargetAtTime(effectiveFreq, now, pitchTimeConst);
+        this.oscSecondary.frequency.setTargetAtTime(effectiveFreq, now, pitchTimeConst);
+        this.oscSubComb.frequency.setTargetAtTime(effectiveFreq * 0.5, now, pitchTimeConst);
+
+        //Reed saturation pre-gain & Master Voice VCA
+        const driveGain = (0.35 + normAir * 0.95) * (0.7 + this.params.reedDrive * 0.6);
+        this.excitationGain.gain.setTargetAtTime(driveGain, now, 0.012);
+        this.voiceVCA.gain.setTargetAtTime(Math.pow(normAir, 0.75) * 0.72, now, 0.012);
+
+        // Breath & Comb Turbulence (increases on bends and high pressure)
+        const bendTurbulenceBoost = 1.0 + Math.abs(bendSemitones) * 0.35;
+        const noiseTarget = normAir * 0.16 * this.params.breathNoiseLevel * bendTurbulenceBoost;
+        this.turbulenceFilterPitch.frequency.setTargetAtTime(effectiveFreq * 1.5, now, 0.02);
+        this.turbulenceGain.gain.setTargetAtTime(noiseTarget, now, 0.015);
+
+        // Hand-Cupping Formant Filter Bank (420Hz closed cup -> 1450Hz flared open hands)
+        const formant1Freq = 420 + wahPosition * 1030;
+        const formant2Freq = 1050 + wahPosition * 1550;
+        // Bending deepens acoustic pharyngeal resonance
+        const bendDarken = Math.max(0.55, 1.0 - Math.abs(bendSemitones) * 0.14);
+        const lowpassCutoff = (950 + Math.pow(wahPosition, 1.4) * 5400) * bendDarken;
+
+        this.formantFilter1.frequency.setTargetAtTime(formant1Freq, now, 0.014);
+        this.formantFilter2.frequency.setTargetAtTime(formant2Freq, now, 0.014);
+        this.cupLowpass.frequency.setTargetAtTime(lowpassCutoff, now, 0.014);
+      }
+    }
+
+    /***************************************************************************
+     * 4. BUILT-IN HARMONICA TABLATURE REPERTOIRE (5 COMPLETE CLASSIC PIECES)
+     * Each note specifies: hole (1-10), dir ('blow'|'draw'), bend (0..3 st),
+     * beats (duration), and lyric/cue label.
+     ***************************************************************************/
+    const TAB_SONGS = {
+      ode: {
+        title: "Ode to Joy (Beethoven)",
+        recommendedKey: "C",
+        recommendedTuning: "richter",
+        bpm: 108,
+        notes: [
+          { hole: 5, dir: 'blow', bend: 0, beats: 1, cue: "Joy-" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 1, cue: "ful" },
+          { hole: 5, dir: 'draw', bend: 0, beats: 1, cue: "joy-" },
+          { hole: 6, dir: 'blow', bend: 0, beats: 1, cue: "ful" },
+          { hole: 6, dir: 'blow', bend: 0, beats: 1, cue: "we" },
+          { hole: 5, dir: 'draw', bend: 0, beats: 1, cue: "a-" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 1, cue: "dore" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 1, cue: "thee" },
+          { hole: 4, dir: 'blow', bend: 0, beats: 1, cue: "God" },
+          { hole: 4, dir: 'blow', bend: 0, beats: 1, cue: "of" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 1, cue: "glo-" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 1, cue: "ry" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 1.5, cue: "Lord" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 0.5, cue: "of" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 2, cue: "love!" },
+          // Phrase 2
+          { hole: 5, dir: 'blow', bend: 0, beats: 1, cue: "Hearts" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 1, cue: "un-" },
+          { hole: 5, dir: 'draw', bend: 0, beats: 1, cue: "fold" },
+          { hole: 6, dir: 'blow', bend: 0, beats: 1, cue: "like" },
+          { hole: 6, dir: 'blow', bend: 0, beats: 1, cue: "flow'rs" },
+          { hole: 5, dir: 'draw', bend: 0, beats: 1, cue: "be-" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 1, cue: "fore" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 1, cue: "thee" },
+          { hole: 4, dir: 'blow', bend: 0, beats: 1, cue: "Hail" },
+          { hole: 4, dir: 'blow', bend: 0, beats: 1, cue: "thee" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 1, cue: "sun" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 1, cue: "of" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 1.5, cue: "glo-" },
+          { hole: 4, dir: 'blow', bend: 0, beats: 0.5, cue: "ry" },
+          { hole: 4, dir: 'blow', bend: 0, beats: 2, cue: "pure!" }
+        ]
+      },
+      bellaciao: {
+        title: "Bella Ciao (Italian Folk Anthem)",
+        recommendedKey: "C",
+        recommendedTuning: "richter",
+        bpm: 118,
+        notes: [
+          { hole: 3, dir: 'draw', bend: 2, beats: 0.5, cue: "U-" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 0.5, cue: "na" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 0.5, cue: "mat-" },
+          { hole: 5, dir: 'draw', bend: 0, beats: 0.5, cue: "ti-" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 2.0, cue: "na" },
+          { hole: 3, dir: 'draw', bend: 2, beats: 0.5, cue: "mi" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 0.5, cue: "son" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 0.5, cue: "sveg-" },
+          { hole: 5, dir: 'draw', bend: 0, beats: 0.5, cue: "lia-" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 2.0, cue: "to" },
+          { hole: 3, dir: 'draw', bend: 2, beats: 0.5, cue: "O" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 0.5, cue: "bel-" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 1.0, cue: "la" },
+          { hole: 5, dir: 'draw', bend: 0, beats: 1.0, cue: "ciao!" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 0.5, cue: "bel-" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 0.5, cue: "la" },
+          { hole: 5, dir: 'draw', bend: 0, beats: 1.5, cue: "ciao!" },
+          { hole: 6, dir: 'draw', bend: 0, beats: 1.0, cue: "Ciao" },
+          { hole: 6, dir: 'draw', bend: 0, beats: 1.0, cue: "ciao" },
+          { hole: 6, dir: 'draw', bend: 0, beats: 1.0, cue: "ciao!" },
+          { hole: 6, dir: 'blow', bend: 0, beats: 0.5, cue: "Par-" },
+          { hole: 6, dir: 'draw', bend: 0, beats: 0.5, cue: "ti-" },
+          { hole: 7, dir: 'blow', bend: 0, beats: 1.5, cue: "gia-" },
+          { hole: 6, dir: 'draw', bend: 0, beats: 1.0, cue: "no" },
+          { hole: 6, dir: 'blow', bend: 0, beats: 1.0, cue: "via" },
+          { hole: 5, dir: 'draw', bend: 0, beats: 1.0, cue: "con" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 1.0, cue: "me" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 2.5, cue: "تحریر!" }
+        ]
+      },
+      amazinggrace: {
+        title: "Amazing Grace (Traditional Gospel)",
+        recommendedKey: "C",
+        recommendedTuning: "richter",
+        bpm: 84,
+        notes: [
+          { hole: 3, dir: 'blow', bend: 0, beats: 1.0, cue: "A-" },
+          { hole: 4, dir: 'blow', bend: 0, beats: 2.0, cue: "ma-" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 0.5, cue: "zing" },
+          { hole: 4, dir: 'blow', bend: 0, beats: 0.5, cue: "Grace" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 2.0, cue: "how" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 1.0, cue: "sweet" },
+          { hole: 4, dir: 'blow', bend: 0, beats: 2.0, cue: "the" },
+          { hole: 3, dir: 'draw', bend: 2, beats: 1.0, cue: "sound" },
+          { hole: 3, dir: 'blow', bend: 0, beats: 2.0, cue: "that" },
+          { hole: 3, dir: 'blow', bend: 0, beats: 1.0, cue: "saved" },
+          { hole: 4, dir: 'blow', bend: 0, beats: 2.0, cue: "a" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 0.5, cue: "wretch" },
+          { hole: 4, dir: 'blow', bend: 0, beats: 0.5, cue: "like" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 2.0, cue: "me" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 1.0, cue: "I" },
+          { hole: 6, dir: 'blow', bend: 0, beats: 3.0, cue: "once!" }
+        ]
+      },
+      bluesjam: {
+        title: "Chicago Crossroads Blues (2nd Position Bends)",
+        recommendedKey: "C",
+        recommendedTuning: "richter",
+        bpm: 96,
+        notes: [
+          { hole: 2, dir: 'draw', bend: 0, beats: 1.0, cue: "Root" },
+          { hole: 2, dir: 'draw', bend: 2, beats: 1.0, cue: "Bend!" },
+          { hole: 2, dir: 'draw', bend: 0, beats: 1.5, cue: "Groove" },
+          { hole: 3, dir: 'draw', bend: 1, beats: 1.0, cue: "Blue 3rd" },
+          { hole: 4, dir: 'blow', bend: 0, beats: 1.0, cue: "4th" },
+          { hole: 4, dir: 'draw', bend: 1, beats: 1.0, cue: "Blue 5th" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 1.5, cue: "5th" },
+          { hole: 3, dir: 'draw', bend: 1, beats: 1.0, cue: "Cry" },
+          { hole: 2, dir: 'draw', bend: 0, beats: 2.0, cue: "Wah-Wah!" },
+          { hole: 5, dir: 'draw', bend: 0, beats: 1.0, cue: "b7th" },
+          { hole: 4, dir: 'draw', bend: 1, beats: 1.0, cue: "Slide" },
+          { hole: 4, dir: 'blow', bend: 0, beats: 1.0, cue: "Down" },
+          { hole: 3, dir: 'draw', bend: 1, beats: 1.0, cue: "Bend" },
+          { hole: 2, dir: 'draw', bend: 0, beats: 2.5, cue: "Home!" }
+        ]
+      },
+      risingsun: {
+        title: "House of the Rising Sun (Traditional Ballad)",
+        recommendedKey: "C",
+        recommendedTuning: "richter",
+        bpm: 98,
+        notes: [
+          { hole: 3, dir: 'draw', bend: 2, beats: 1.0, cue: "There" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 2.0, cue: "is" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 1.0, cue: "a" },
+          { hole: 6, dir: 'blow', bend: 0, beats: 2.0, cue: "house" },
+          { hole: 5, dir: 'draw', bend: 0, beats: 1.0, cue: "in" },
+          { hole: 4, dir: 'blow', bend: 0, beats: 2.0, cue: "New" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 1.0, cue: "Or-" },
+          { hole: 3, dir: 'draw', bend: 2, beats: 3.0, cue: "leans" },
+          { hole: 6, dir: 'draw', bend: 0, beats: 1.0, cue: "They" },
+          { hole: 6, dir: 'draw', bend: 0, beats: 2.0, cue: "call" },
+          { hole: 6, dir: 'blow', bend: 0, beats: 1.0, cue: "the" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 2.0, cue: "Ri-" },
+          { hole: 4, dir: 'draw', bend: 0, beats: 1.0, cue: "sing" },
+          { hole: 5, dir: 'blow', bend: 0, beats: 3.0, cue: "Sun!" }
+        ]
+      }
+    };
+
+    /***************************************************************************
+     * 5. GLOBAL WORKSTATION STATE & 1-EURO FILTER INSTANCES
+     ***************************************************************************/
+    const synth = new HarmonicaPhysicalEngine();
+    const noteSelector = new SchmittNoteSelector(10, 0.022);
+
+    const state = {
+      key: 'C',
+      tuning: 'richter',
+      directionMode: 'palmY',
+      swapHands: false,
+      magneticLock: true,
+      enableTahrir: true,
+      gamma: 1.0,
+
+      // Calibration bounds for scale-invariant D(4,8) / L(0,9)
+      calib: {
+        lhMin: 0.17,
+        lhMax: 1.12,
+        rhMin: 0.17,
+        rhMax: 1.12,
+        rhHorizonY: 0.50 // Neutral Y coordinate in normalized camera space
+      },
+
+      // Live Smoothed Hand Telemetry
+      lh: {
+        detected: false,
+        rawRatio: 0.0,
+        palmLength: 0.0,
+        normPinch: 0.0,     // 0.0 = closed/silent, 1.0 = full breath pressure
+        velocity: 0.0,      // First derivative dP/dt
+        vibratoCents: 0.0,
+        wahPos: 0.35,
+        tahrirActive: false,
+        tahrirPhase: 0,
+        landmarks: null
+      },
+      rh: {
+        detected: false,
+        rawRatio: 0.0,
+        palmLength: 0.0,
+        normPinch: 0.35,    // Maps to Hole 1..10
+        palmY: 0.42,
+        wristAngle: 0.0,
+        hole: 4,
+        direction: 'blow',  // 'blow' | 'draw'
+        bendSemitones: 0.0,
+        maxHoleBend: 1.0,
+        landmarks: null
+      },
+
+      // Active Musical Output
+      activeMidi: 72,
+      activeFreq: 523.25,
+      activeNoteName: 'C5',
+
+      // Virtual Simulator & Direct Mouse/Keyboard Override State
+      virtualMode: false,
+      mouseDownOnComb: false,
+      virtualMouseX: 0.35,
+      virtualMouseY: 0.38,
+      virtualAirflow: 0.78,
+      keyForceDraw: false,
+      keyForceBend: false,
+      keyForceTahrir: false,
+
+      // Tablature Player State
+      tab: {
+        songId: 'ode',
+        playing: false,
+        waitForNote: true,
+        speed: 1.0,
+        currentIndex: 0,
+        noteProgressBeats: 0,
+        score: 0,
+        streak: 0,
+        lastFrameTime: performance.now()
+      },
+
+      // FPS tracking
+      fps: 60,
+      lastRenderTime: performance.now()
+    };
+
+    // Instantiate 1-Euro Filters for Left & Right Hand metrics
+    const filters = {
+      lhPinch: new OneEuroFilter(1.4, 0.04, 1.0),
+      rhPinch: new OneEuroFilter(1.4, 0.04, 1.0),
+      rhPalmY: new OneEuroFilter(1.5, 0.05, 1.0),
+      rhWristAngle: new OneEuroFilter(1.5, 0.05, 1.0),
+      // 21 Landmark X/Y filters per hand for jitter-free AR skeleton rendering
+      lhLandmarksX: Array.from({ length: 21 }, () => new OneEuroFilter(1.8, 0.06, 1.0)),
+      lhLandmarksY: Array.from({ length: 21 }, () => new OneEuroFilter(1.8, 0.06, 1.0)),
+      rhLandmarksX: Array.from({ length: 21 }, () => new OneEuroFilter(1.8, 0.06, 1.0)),
+      rhLandmarksY: Array.from({ length: 21 }, () => new OneEuroFilter(1.8, 0.06, 1.0))
+    };
+
+    function updateAllOneEuroParams(minCutoff, beta) {
+      filters.lhPinch.minCutoff = minCutoff;
+      filters.lhPinch.beta = beta;
+      filters.rhPinch.minCutoff = minCutoff;
+      filters.rhPinch.beta = beta;
+      filters.rhPalmY.minCutoff = minCutoff;
+      filters.rhPalmY.beta = beta;
+      document.getElementById('filterReadout').textContent = `β=${beta.toFixed(3)} / fc=${minCutoff.toFixed(1)}Hz`;
+    }
+
+    /***************************************************************************
+     * 6. SCALE-INVARIANT PINCH CALCULATION & REAL-TIME ORNAMENTATION (تحریر)
+     * Normalizes Euclidean thumb-index distance D(4,8) by dynamic palm reference
+     * length L(0,9) so moving closer/farther from the camera never alters pitch!
+     ***************************************************************************/
+    function calc3DDistance(lmA, lmB, zWeight = 0.35) {
+      const dx = lmA.x - lmB.x;
+      const dy = lmA.y - lmB.y;
+      const dz = (lmA.z - lmB.z) * zWeight;
+      return Math.sqrt(dx * dx + dy * dy + dz * dz);
+    }
+
+    function computeScaleInvariantPinch(landmarks) {
+      // Landmark 4 = Thumb Tip, Landmark 8 = Index Finger Tip
+      const pinchDist = calc3DDistance(landmarks[4], landmarks[8], 0.35);
+      // Landmark 0 = Wrist, Landmark 9 = Middle Finger MCP (Dynamic Palm Reference)
+      const palmLen = Math.max(0.02, calc3DDistance(landmarks[0], landmarks[9], 0.35));
+      const rawRatio = pinchDist / palmLen;
+      return { pinchDist, palmLen, rawRatio };
+    }
+
+    function normalizeAndCurve(rawRatio, minBound, maxBound, gamma = 1.0) {
+      const span = Math.max(0.05, maxBound - minBound);
+      const linear = Math.max(0.0, Math.min(1.0, (rawRatio - minBound) / span));
+      return Math.pow(linear, gamma);
+    }
+
+    /**
+     * Processes Left Hand Pinch + 1st Derivative Velocity for:
+     * 1. Breath Pressure / Airflow Gate
+     * 2. Hand-Cupping Resonant Formant Filter ("Wah-Wah")
+     * 3. Micro-Oscillation Vibrato (4 Hz - 9 Hz) & Rapid Adjacent-Note Tahrir (تحریر)
+     */
+    function processLeftHandOrnamentation(normPinch, velocity, nowSec) {
+      state.lh.normPinch = normPinch;
+      state.lh.velocity = velocity;
+
+      // 1. Hand-Cupping Formant Position (combines pinch opening + dynamic velocity flare)
+      const flare = Math.max(-0.25, Math.min(0.35, velocity * 0.12));
+      state.lh.wahPos = Math.max(0.0, Math.min(1.0, normPinch * 0.85 + flare));
+
+      // 2. Diaphragm/Throat Vibrato driven by Left-Hand micro-oscillations
+      const absVel = Math.abs(velocity);
+      if (absVel > 0.35 && normPinch > 0.08) {
+        const vibDepth = Math.min(28.0, absVel * 11.5);
+        state.lh.vibratoCents = Math.sin(nowSec * 2 * Math.PI * 6.2) * vibDepth;
+      } else {
+        state.lh.vibratoCents *= 0.85;
+      }
+
+      // 3. Tahrir (تحریر) Rapid Adjacent-Hole Ornamentation
+      if ((state.enableTahrir && absVel > 2.35 && normPinch > 0.15) || state.keyForceTahrir) {
+        state.lh.tahrirActive = true;
+        // Alternate rapidly at ~11 Hz between primary note and upper neighbor (+1 or +2 semitones)
+        const trillWave = Math.sin(nowSec * 2 * Math.PI * 11.5);
+        state.lh.tahrirPhase = trillWave > 0 ? 2.0 : 0.0;
+      } else {
+        state.lh.tahrirActive = false;
+        state.lh.tahrirPhase = 0.0;
+      }
+    }
+
+    /**
+     * Processes Right Hand Pinch + Vertical Palm / Wrist Roll for:
+     * 1. Magnetic Schmitt-Trigger Hole Selection (1..10)
+     * 2. Blow (دمیدن) vs Draw (مکیدن) Direction
+     * 3. Continuous Physics-Based Reed Bending (0 to -3 semitones)
+     */
+    function processRightHandPitch(normPinch, palmY, wristAngle) {
+      state.rh.normPinch = normPinch;
+      state.rh.palmY = palmY;
+      state.rh.wristAngle = wristAngle;
+
+      // 1. Hole Selection with Schmitt Hysteresis Lock
+      const hole = noteSelector.update(normPinch, state.magneticLock);
+      state.rh.hole = hole;
+
+      const tuningObj = TUNING_SYSTEMS[state.tuning];
+      const maxBend = tuningObj.maxBend[hole - 1] || 1.0;
+      state.rh.maxHoleBend = maxBend;
+
+      // 2. Determine Blow vs Draw and Continuous Bend Depth
+      let dir = 'blow';
+      let bendNorm = 0.0; // 0.0 = unbent, 1.0 = max hole bend
+
+      if (state.directionMode === 'hybridKey' || state.virtualMode) {
+        if (state.keyForceDraw || state.keyForceBend) {
+          dir = 'draw';
+          bendNorm = state.keyForceBend ? 0.85 : 0.0;
+        } else if (palmY > state.calib.rhHorizonY + 0.04) {
+          dir = 'draw';
+          bendNorm = Math.max(0.0, Math.min(1.0, (palmY - (state.calib.rhHorizonY + 0.16)) / 0.22));
+        }
+      } else if (state.directionMode === 'wristRoll') {
+        // Wrist angle threshold
+        if (wristAngle > 0.12) {
+          dir = 'draw';
+          bendNorm = Math.max(0.0, Math.min(1.0, (wristAngle - 0.35) / 0.45));
+        }
+      } else {
+        // Default: Palm Height Y (Upper half = BLOW, Lower half = DRAW, Deep lower = BEND)
+        const horizon = state.calib.rhHorizonY;
+        if (palmY > horizon) {
+          dir = 'draw';
+          const drawDepth = palmY - horizon;
+          if (drawDepth > 0.13) {
+            bendNorm = Math.max(0.0, Math.min(1.0, (drawDepth - 0.13) / 0.20));
+          }
+        } else {
+          dir = 'blow';
+          // High holes (8, 9, 10) support Blow Bends when raised very high
+          const blowDepth = horizon - palmY;
+          if (hole >= 8 && blowDepth > 0.20) {
+            bendNorm = Math.max(0.0, Math.min(1.0, (blowDepth - 0.20) / 0.16));
+          }
+        }
+      }
+
+      // Keyboard overrides always work in any mode for extra performance flexibility
+      if (state.keyForceDraw) dir = 'draw';
+      if (state.keyForceBend) {
+        dir = 'draw';
+        bendNorm = Math.max(bendNorm, 0.75);
+      }
+
+      state.rh.direction = dir;
+      state.rh.bendSemitones = -bendNorm * maxBend;
+
+      // 3. Compute exact MIDI pitch & Frequency (Hz)
+      const rootMidi = 60 + (KEY_SEMITONE_OFFSETS[state.key] || 0);
+      const baseOffset = dir === 'blow'
+        ? tuningObj.blow[hole - 1]
+        : tuningObj.draw[hole - 1];
+
+      const finalMidi = rootMidi + baseOffset + state.rh.bendSemitones;
+      state.activeMidi = finalMidi;
+      state.activeFreq = midiToFreq(finalMidi);
+      state.activeNoteName = midiToNoteName(finalMidi);
+    }
+
+    /***************************************************************************
+     * 7. INTERACTIVE 10-HOLE HARMONICA HARDWARE VISUALIZER
+     ***************************************************************************/
+    function renderHarmonicaCombDOM() {
+      const grid = document.getElementById('harmonicaHolesGrid');
+      const tuningObj = TUNING_SYSTEMS[state.tuning];
+      const rootMidi = 60 + (KEY_SEMITONE_OFFSETS[state.key] || 0);
+
+      document.getElementById('coverplateKeyLabel').textContent =
+        `KEY OF ${state.key} • ${tuningObj.name.toUpperCase()}`;
+
+      grid.innerHTML = '';
+
+      for (let h = 1; h <= 10; h++) {
+        const blowMidi = rootMidi + tuningObj.blow[h - 1];
+        const drawMidi = rootMidi + tuningObj.draw[h - 1];
+        const blowName = midiToNoteName(blowMidi);
+        const drawName = midiToNoteName(drawMidi);
+        const maxBend = tuningObj.maxBend[h - 1];
+
+        const cell = document.createElement('div');
+        cell.id = `holeCell-${h}`;
+        cell.className = 'hole-cell rounded-xl p-2 flex flex-col items-center justify-between cursor-pointer select-none relative overflow-hidden min-h-[104px]';
+        cell.innerHTML = `
+          <!-- Hole Number Header -->
+          <div class="w-full flex items-center justify-between text-[10px] font-mono-tech text-amber-500/90 border-b border-slate-800/80 pb-1">
+            <span class="font-bold">#${h}</span>
+            <span id="holeArrow-${h}" class="text-slate-600 font-bold">•</span>
+          </div>
+
+          <!-- Blow Note (Top) -->
+          <div class="my-1 text-center">
+            <div class="text-[9px] font-mono-tech text-cyan-400/80">↑ BLOW</div>
+            <div class="font-display font-bold text-xs sm:text-sm text-cyan-200">${blowName}</div>
+          </div>
+
+          <!-- Brass Reed Slot Graphic -->
+          <div class="w-full h-1.5 rounded-full bg-slate-900 border border-amber-500/30 overflow-hidden my-0.5">
+            <div id="holeReedGlow-${h}" class="h-full bg-gradient-to-r from-cyan-400 to-amber-400 transition-all duration-75" style="width: 0%;"></div>
+          </div>
+
+          <!-- Draw Note (Bottom) -->
+          <div class="mt-1 text-center">
+            <div class="font-display font-bold text-xs sm:text-sm text-amber-200">${drawName}</div>
+            <div class="text-[9px] font-mono-tech text-amber-400/80">↓ DRAW ${maxBend >= 1 ? `<span class="text-rose-400">(-${maxBend})</span>` : ''}</div>
+          </div>
+        `;
+
+        // Allow direct mouse/touch playing on the harmonica comb
+        const triggerHoleMouse = (e) => {
+          const rect = cell.getBoundingClientRect();
+          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+          const relY = (clientY - rect.top) / rect.height;
+          state.mouseDownOnComb = true;
+          state.virtualMode = true;
+          document.getElementById('virtualSimState').textContent = 'ON';
+          document.getElementById('virtualSimState').className = 'text-emerald-400 font-bold';
+          document.getElementById('camOverlayPrompt').classList.add('hidden');
+          synth.init();
+
+          state.virtualMouseX = (h - 0.5) / 10.0;
+          state.virtualMouseY = relY < 0.48 ? 0.30 : (relY > 0.78 ? 0.78 : 0.60);
+          state.virtualAirflow = 0.85;
+        };
+
+        cell.addEventListener('mousedown', triggerHoleMouse);
+        cell.addEventListener('mouseenter', (e) => {
+          if (e.buttons === 1) triggerHoleMouse(e);
+        });
+        cell.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          triggerHoleMouse(e);
+        }, { passive: false });
+
+        grid.appendChild(cell);
+      }
+    }
+
+    window.addEventListener('mouseup', () => {
+      if (state.mouseDownOnComb) {
+        state.mouseDownOnComb = false;
+      }
+    });
+    window.addEventListener('touchend', () => {
+      if (state.mouseDownOnComb) {
+        state.mouseDownOnComb = false;
+      }
+    });
+
+    function updateHarmonicaCombHighlight() {
+      const activeHole = state.rh.hole;
+      const isPlaying = state.lh.normPinch >= 0.06;
+      const dir = state.rh.direction;
+      const isBent = Math.abs(state.rh.bendSemitones) > 0.25;
+
+      for (let h = 1; h <= 10; h++) {
+        const cell = document.getElementById(`holeCell-${h}`);
+        const arrow = document.getElementById(`holeArrow-${h}`);
+        const glow = document.getElementById(`holeReedGlow-${h}`);
+        if (!cell) continue;
+
+        cell.classList.remove('active-blow', 'active-draw', 'active-bend');
+
+        if (h === activeHole) {
+          const pct = Math.round(state.lh.normPinch * 100);
+          glow.style.width = `${Math.max(18, pct)}%`;
+          if (isPlaying) {
+            if (isBent) {
+              cell.classList.add('active-bend');
+              arrow.textContent = "↓' BEND";
+              arrow.className = "text-rose-400 font-bold";
+            } else if (dir === 'blow') {
+              cell.classList.add('active-blow');
+              arrow.textContent = "↑ BLOW";
+              arrow.className = "text-cyan-300 font-bold";
+            } else {
+              cell.classList.add('active-draw');
+              arrow.textContent = "↓ DRAW";
+              arrow.className = "text-amber-300 font-bold";
+            }
+          } else {
+            arrow.textContent = "LOCKED";
+            arrow.className = "text-cyan-400/70";
+          }
+        } else {
+          glow.style.width = '0%';
+          arrow.textContent = '•';
+          arrow.className = 'text-slate-600 font-bold';
+        }
+      }
+    }
+
+    /***************************************************************************
+     * 8. MEDIAPIPE HANDS VISION PIPELINE (60 FPS + MIRRORED HANDEDNESS)
+     ***************************************************************************/
+    let mpHands = null;
+    let cameraActive = false;
+    const videoEl = document.getElementById('webcamVideo');
+
+    async function startWebcamAndVision() {
+      try {
+        await synth.init();
+        document.getElementById('camErrorMsg').classList.add('hidden');
+        document.getElementById('btnStartText').textContent = 'Initializing Vision...';
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+            frameRate: { ideal: 60 }
+          },
+          audio: false
+        });
+
+        videoEl.srcObject = stream;
+        await videoEl.play();
+
+        mpHands = new Hands({
+          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}`
+        });
+
+        mpHands.setOptions({
+          maxNumHands: 2,
+          modelComplexity: 1,
+          minDetectionConfidence: 0.65,
+          minTrackingConfidence: 0.65
+        });
+
+        mpHands.onResults(onMediaPipeHandsResults);
+
+        cameraActive = true;
+        state.virtualMode = false;
+        document.getElementById('virtualSimState').textContent = 'OFF';
+        document.getElementById('virtualSimState').className = 'text-slate-400 font-bold';
+        document.getElementById('camOverlayPrompt').classList.add('hidden');
+        document.getElementById('btnStartText').textContent = 'Engine Active (60Hz)';
+        document.getElementById('statusDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+
+        // Start 60 FPS vision frame pump
+        pumpVideoFrame();
+      } catch (err) {
+        const msgEl = document.getElementById('camErrorMsg');
+        msgEl.textContent = `Camera access unavailable (${err.message || 'Permission denied'}). Switching to Virtual Mouse/Key Hand Simulator Mode!`;
+        msgEl.classList.remove('hidden');
+        enableVirtualSimulatorMode();
+      }
+    }
+
+    async function pumpVideoFrame() {
+      if (!cameraActive) return;
+      if (videoEl.readyState >= 2 && mpHands) {
+        try {
+          await mpHands.send({ image: videoEl });
+        } catch (e) {
+          // Non-fatal frame drop protection
+        }
+      }
+      requestAnimationFrame(pumpVideoFrame);
+    }
+
+    function onMediaPipeHandsResults(results) {
+      const nowSec = performance.now() / 1000.0;
+      state.lh.detected = false;
+      state.rh.detected = false;
+
+      if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+        for (let i = 0; i < results.multiHandLandmarks.length; i++) {
+          const rawLms = results.multiHandLandmarks[i];
+          const mpLabel = results.multiHandedness?.[i]?.label || 'Right';
+
+          // Mirror X coordinate so it matches the mirrored webcam display
+          const mirroredLms = rawLms.map(lm => ({
+            x: 1.0 - lm.x,
+            y: lm.y,
+            z: lm.z
+          }));
+
+          // In a selfie/webcam view (unflipped input to MediaPipe), a physical Right Hand
+          // is labeled "Left" by MediaPipe OR sits on the right side of mirrored space (x > 0.5).
+          let isPhysicalRightHand = (mpLabel === 'Left');
+          if (results.multiHandLandmarks.length === 1) {
+            // If only one hand is raised, also check mirrored X position if near sides
+            if (mirroredLms[0].x > 0.52) isPhysicalRightHand = true;
+            else if (mirroredLms[0].x < 0.42) isPhysicalRightHand = false;
+          }
+          if (state.swapHands) isPhysicalRightHand = !isPhysicalRightHand;
+
+          if (isPhysicalRightHand) {
+            state.rh.detected = true;
+            // Smooth all 21 landmarks with 1-Euro Filter
+            const smoothed = mirroredLms.map((lm, idx) => ({
+              x: filters.rhLandmarksX[idx].filter(lm.x, nowSec),
+              y: filters.rhLandmarksY[idx].filter(lm.y, nowSec),
+              z: lm.z
+            }));
+            state.rh.landmarks = smoothed;
+
+            const { palmLen, rawRatio } = computeScaleInvariantPinch(smoothed);
+            state.rh.palmLength = palmLen;
+            state.rh.rawRatio = rawRatio;
+
+            const normRaw = normalizeAndCurve(rawRatio, state.calib.rhMin, state.calib.rhMax, state.gamma);
+            const filteredPinch = filters.rhPinch.filter(normRaw, nowSec);
+            const filteredPalmY = filters.rhPalmY.filter(smoothed[9].y, nowSec);
+
+            // Compute Wrist Roll Angle between Index MCP (5) and Pinky MCP (17)
+            const dxKnuckle = smoothed[17].x - smoothed[5].x;
+            const dyKnuckle = smoothed[17].y - smoothed[5].y;
+            const rawAngle = Math.atan2(dyKnuckle, Math.max(0.001, Math.abs(dxKnuckle)));
+            const filteredAngle = filters.rhWristAngle.filter(rawAngle, nowSec);
+
+            processRightHandPitch(filteredPinch, filteredPalmY, filteredAngle);
+          } else {
+            state.lh.detected = true;
+            const smoothed = mirroredLms.map((lm, idx) => ({
+              x: filters.lhLandmarksX[idx].filter(lm.x, nowSec),
+              y: filters.lhLandmarksY[idx].filter(lm.y, nowSec),
+              z: lm.z
+            }));
+            state.lh.landmarks = smoothed;
+
+            const { palmLen, rawRatio } = computeScaleInvariantPinch(smoothed);
+            state.lh.palmLength = palmLen;
+            state.lh.rawRatio = rawRatio;
+
+            const normRaw = normalizeAndCurve(rawRatio, state.calib.lhMin, state.calib.lhMax, state.gamma);
+            const filteredPinch = filters.lhPinch.filter(normRaw, nowSec);
+            const velocity = filters.lhPinch.getDerivative();
+
+            processLeftHandOrnamentation(filteredPinch, velocity, nowSec);
+          }
+        }
+      }
+
+      // Single-Hand Convenience Fallback: if user only shows Right Hand, auto-supply smooth breath pressure
+      if (state.rh.detected && !state.lh.detected) {
+        processLeftHandOrnamentation(0.75, 0.0, nowSec);
+      } else if (!state.rh.detected && !state.lh.detected && !state.virtualMode) {
+        // Fade out airflow gracefully when hands leave frame
+        processLeftHandOrnamentation(state.lh.normPinch * 0.82, 0.0, nowSec);
+      }
+    }
+
+    /***************************************************************************
+     * 9. VIRTUAL DUAL-HAND SIMULATOR (MOUSE / TRACKPAD / KEYBOARD ASSIST)
+     * Allows full testing and musical performance even without a webcam!
+     ***************************************************************************/
+    function enableVirtualSimulatorMode() {
+      synth.init();
+      state.virtualMode = true;
+      document.getElementById('camOverlayPrompt').classList.add('hidden');
+      document.getElementById('virtualSimState').textContent = 'ON';
+      document.getElementById('virtualSimState').className = 'text-emerald-400 font-bold';
+      document.getElementById('btnStartText').textContent = 'Virtual Hands Active';
+    }
+
+    const hudCanvas = document.getElementById('hudCanvas');
+    const hudCtx = hudCanvas.getContext('2d');
+    const scopeCanvas = document.getElementById('scopeCanvas');
+    const scopeCtx = scopeCanvas.getContext('2d');
+    const tabCanvas = document.getElementById('tabCanvas');
+    const tabCtx = tabCanvas.getContext('2d');
+
+    function resizeCanvases() {
+      const container = document.getElementById('canvasContainer');
+      if (container) {
+        hudCanvas.width = container.clientWidth;
+        hudCanvas.height = container.clientHeight;
+      }
+      scopeCanvas.width = scopeCanvas.clientWidth || 500;
+      scopeCanvas.height = scopeCanvas.clientHeight || 40;
+      tabCanvas.width = tabCanvas.clientWidth || 800;
+      tabCanvas.height = tabCanvas.clientHeight || 80;
+    }
+    window.addEventListener('resize', resizeCanvases);
+
+    // Mouse / Touch interaction inside the main HUD Canvas for Virtual Hand control
+    hudCanvas.addEventListener('mousemove', (e) => {
+      if (!state.virtualMode && cameraActive) return;
+      const rect = hudCanvas.getBoundingClientRect();
+      state.virtualMouseX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      state.virtualMouseY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    });
+
+    hudCanvas.addEventListener('mousedown', (e) => {
+      if (!cameraActive) enableVirtualSimulatorMode();
+      state.mouseDownOnComb = true;
+      const rect = hudCanvas.getBoundingClientRect();
+      state.virtualMouseX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      state.virtualMouseY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    });
+
+    hudCanvas.addEventListener('wheel', (e) => {
+      if (!state.virtualMode) return;
+      e.preventDefault();
+      state.virtualAirflow = Math.max(0.0, Math.min(1.0, state.virtualAirflow - e.deltaY * 0.001));
+    }, { passive: false });
+
+    // Keyboard articulation shortcuts (Space = Draw, Shift = Bend, Z = Tahrir, 1-0 = Holes)
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        state.keyForceDraw = true;
+      } else if (e.key === 'Shift') {
+        state.keyForceBend = true;
+      } else if (e.code === 'KeyZ') {
+        state.keyForceTahrir = true;
+      } else if (e.code >= 'Digit1' && e.code <= 'Digit9') {
+        const h = parseInt(e.code.replace('Digit', ''), 10);
+        if (!cameraActive) enableVirtualSimulatorMode();
+        state.virtualMouseX = (h - 0.5) / 10.0;
+        state.mouseDownOnComb = true;
+      } else if (e.code === 'Digit0') {
+        if (!cameraActive) enableVirtualSimulatorMode();
+        state.virtualMouseX = 0.95;
+        state.mouseDownOnComb = true;
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') state.keyForceDraw = false;
+      else if (e.key === 'Shift') state.keyForceBend = false;
+      else if (e.code === 'KeyZ') state.keyForceTahrir = false;
+      else if (e.code.startsWith('Digit')) state.mouseDownOnComb = false;
+    });
+
+    /***************************************************************************
+     * 10. HIGH-CONTRAST AR HUD, HAND SKELETON & OSCILLOSCOPE RENDERING
+     ***************************************************************************/
+    const HAND_CONNECTIONS = [
+      [0,1],[1,2],[2,3],[3,4],       // Thumb
+      [0,5],[5,6],[6,7],[7,8],       // Index
+      [0,9],[9,10],[10,11],[11,12],  // Middle
+      [0,13],[13,14],[14,15],[15,16],// Ring
+      [0,17],[17,18],[18,19],[19,20],// Pinky
+      [5,9],[9,13],[13,17],[0,17]    // Palm web
+    ];
+
+    function drawHandSkeletonAndPinch(ctx, w, h, landmarks, colorHex, label, normPinch, rawRatio) {
+      if (!landmarks) return;
+
+      // 1. Draw Palm Reference Vector (Landmark 0 Wrist to Landmark 9 Middle MCP)
+      const p0 = { x: landmarks[0].x * w, y: landmarks[0].y * h };
+      const p9 = { x: landmarks[9].x * w, y: landmarks[9].y * h };
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p9.x, p9.y);
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. Draw Bone Connections
+      ctx.strokeStyle = colorHex;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (const [a, b] of HAND_CONNECTIONS) {
+        ctx.moveTo(landmarks[a].x * w, landmarks[a].y * h);
+        ctx.lineTo(landmarks[b].x * w, landmarks[b].y * h);
+      }
+      ctx.stroke();
+
+      // 3. Draw Landmarks
+      for (let i = 0; i < landmarks.length; i++) {
+        const lx = landmarks[i].x * w;
+        const ly = landmarks[i].y * h;
+        const isTip = (i === 4 || i === 8);
+        ctx.fillStyle = isTip ? '#ffffff' : colorHex;
+        ctx.beginPath();
+        ctx.arc(lx, ly, isTip ? 6 : 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 4. Draw Glowing Scale-Invariant Pinch Vector between Thumb (4) and Index (8)
+      const p4 = { x: landmarks[4].x * w, y: landmarks[4].y * h };
+      const p8 = { x: landmarks[8].x * w, y: landmarks[8].y * h };
+      const midX = (p4.x + p8.x) * 0.5;
+      const midY = (p4.y + p8.y) * 0.5;
+
+      ctx.save();
+      ctx.strokeStyle = '#ffffff';
+      ctx.shadowColor = colorHex;
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(p4.x, p4.y);
+      ctx.lineTo(p8.x, p8.y);
+      ctx.stroke();
+
+      // Floating Telemetry Pill on Pinch Midpoint
+      const pctText = `${label}: ${Math.round(normPinch * 100)}%`;
+      ctx.font = 'bold 11px "JetBrains Mono", monospace';
+      const textWidth = ctx.measureText(pctText).width;
+      ctx.fillStyle = 'rgba(7, 10, 16, 0.88)';
+      ctx.strokeStyle = colorHex;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(midX - textWidth / 2 - 8, midY - 24, textWidth + 16, 20, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(pctText, midX - textWidth / 2, midY - 10);
+      ctx.restore();
+    }
+
+    function renderHUDCanvas(nowSec) {
+      const w = hudCanvas.width;
+      const h = hudCanvas.height;
+      hudCtx.clearRect(0, 0, w, h);
+
+      // 1. Draw Mirrored Webcam Feed if active, otherwise Studio Grid Background
+      if (cameraActive && videoEl.readyState >= 2) {
+        hudCtx.save();
+        hudCtx.translate(w, 0);
+        hudCtx.scale(-1, 1);
+        hudCtx.globalAlpha = 0.65;
+        hudCtx.drawImage(videoEl, 0, 0, w, h);
+        hudCtx.restore();
+      } else {
+        // Subtle technical cyber-grid background
+        hudCtx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+        hudCtx.lineWidth = 1;
+        const step = 36;
+        for (let x = 0; x < w; x += step) {
+          hudCtx.beginPath(); hudCtx.moveTo(x, 0); hudCtx.lineTo(x, h); hudCtx.stroke();
+        }
+        for (let y = 0; y < h; y += step) {
+          hudCtx.beginPath(); hudCtx.moveTo(0, y); hudCtx.lineTo(w, y); hudCtx.stroke();
+        }
+      }
+
+      // 2. Draw Right-Hand Blow / Draw / Bend Horizon Guide Line
+      const horizonY = state.calib.rhHorizonY * h;
+      const bendZoneY = (state.calib.rhHorizonY + 0.13) * h;
+
+      hudCtx.save();
+      hudCtx.setLineDash([6, 6]);
+      hudCtx.strokeStyle = 'rgba(6, 182, 212, 0.45)';
+      hudCtx.lineWidth = 1.5;
+      hudCtx.beginPath();
+      hudCtx.moveTo(w * 0.45, horizonY);
+      hudCtx.lineTo(w, horizonY);
+      hudCtx.stroke();
+
+      hudCtx.strokeStyle = 'rgba(244, 63, 94, 0.4)';
+      hudCtx.beginPath();
+      hudCtx.moveTo(w * 0.45, bendZoneY);
+      hudCtx.lineTo(w, bendZoneY);
+      hudCtx.stroke();
+      hudCtx.restore();
+
+      // Zone labels on right edge
+      hudCtx.font = '600 10px "JetBrains Mono", monospace';
+      hudCtx.fillStyle = 'rgba(34, 211, 238, 0.75)';
+      hudCtx.fillText('↑ BLOW ZONE (دمیدن)', w - 135, horizonY - 8);
+      hudCtx.fillStyle = 'rgba(251, 191, 36, 0.75)';
+      hudCtx.fillText('↓ DRAW ZONE (مکیدن)', w - 135, horizonY + 15);
+      hudCtx.fillStyle = 'rgba(251, 113, 133, 0.75)';
+      hudCtx.fillText("↓' BEND ZONE", w - 135, bendZoneY + 15);
+
+      // 3. Draw Hand Skeletons or Virtual Hand Reticles
+      if (state.lh.detected && state.lh.landmarks) {
+        drawHandSkeletonAndPinch(
+          hudCtx, w, h,
+          state.lh.landmarks,
+          '#f59e0b',
+          'AIR/WAH',
+          state.lh.normPinch,
+          state.lh.rawRatio
+        );
+      }
+
+      if (state.rh.detected && state.rh.landmarks) {
+        drawHandSkeletonAndPinch(
+          hudCtx, w, h,
+          state.rh.landmarks,
+          '#06b6d4',
+          `HOLE ${state.rh.hole}`,
+          state.rh.normPinch,
+          state.rh.rawRatio
+        );
+      }
+
+      if (state.virtualMode) {
+        // Draw interactive Virtual Hand Reticle
+        const vx = state.virtualMouseX * w;
+        const vy = state.virtualMouseY * h;
+        hudCtx.save();
+        hudCtx.strokeStyle = state.rh.direction === 'blow' ? '#22d3ee' : '#fbbf24';
+        hudCtx.lineWidth = 2;
+        hudCtx.beginPath();
+        hudCtx.arc(vx, vy, 22, 0, Math.PI * 2);
+        hudCtx.stroke();
+
+        hudCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        hudCtx.fillRect(vx - 55, vy + 28, 110, 20);
+        hudCtx.fillStyle = '#ffffff';
+        hudCtx.font = '10px "JetBrains Mono", monospace';
+        hudCtx.fillText(`VIRTUAL HOLE #${state.rh.hole}`, vx - 48, vy + 42);
+        hudCtx.restore();
+      }
+
+      // 4. Render Real-Time Audio Oscilloscope & FFT Spectrum at Bottom of HUD
+      renderOscilloscopeAndSpectrum();
+    }
+
+    function renderOscilloscopeAndSpectrum() {
+      const sw = scopeCanvas.width;
+      const sh = scopeCanvas.height;
+      scopeCtx.clearRect(0, 0, sw, sh);
+
+      if (!synth.isStarted || !synth.analyser) return;
+
+      const freqBins = new Uint8Array(synth.analyser.frequencyBinCount);
+      const timeDomain = new Uint8Array(synth.analyser.frequencyBinCount);
+      synth.analyser.getByteFrequencyData(freqBins);
+      synth.analyser.getByteTimeDomainData(timeDomain);
+
+      // Draw Harmonic Spectrum Bars
+      const barCount = 48;
+      const barWidth = (sw / barCount) - 2;
+      for (let i = 0; i < barCount; i++) {
+        const val = freqBins[i * 2] / 255.0;
+        const barH = val * sh * 0.9;
+        scopeCtx.fillStyle = state.rh.direction === 'blow'
+          ? `rgba(6, 182, 212, ${0.25 + val * 0.6})`
+          : `rgba(245, 158, 11, ${0.25 + val * 0.6})`;
+        scopeCtx.fillRect(i * (barWidth + 2), sh - barH, barWidth, barH);
+      }
+
+      // Draw Time-Domain Free-Reed Waveform Overlay
+      scopeCtx.strokeStyle = '#ffffff';
+      scopeCtx.lineWidth = 1.5;
+      scopeCtx.beginPath();
+      const slice = sw / 180;
+      for (let i = 0; i < 180; i++) {
+        const v = timeDomain[i] / 128.0;
+        const y = (v * sh) / 2;
+        if (i === 0) scopeCtx.moveTo(0, y);
+        else scopeCtx.lineTo(i * slice, y);
+      }
+      scopeCtx.stroke();
+    }
+
+    /***************************************************************************
+     * 11. INTERACTIVE SCROLLING HARMONICA TABLATURE ENGINE
+     ***************************************************************************/
+    function renderAndStepTablature(dtSec) {
+      const song = TAB_SONGS[state.tab.songId];
+      if (!song) return;
+
+      const tw = tabCanvas.width;
+      const th = tabCanvas.height;
+      tabCtx.clearRect(0, 0, tw, th);
+
+      const notes = song.notes;
+      const hitX = tw * 0.18;
+      const pixelsPerBeat = 95;
+
+      const isUserPlaying = state.lh.normPinch >= 0.08;
+      const targetNote = notes[state.tab.currentIndex];
+
+      // Check if user matches the current target tab note
+      let userMatchesTarget = false;
+      if (targetNote && isUserPlaying) {
+        const holeMatch = state.rh.hole === targetNote.hole;
+        const dirMatch = state.rh.direction === targetNote.dir;
+        userMatchesTarget = holeMatch && dirMatch;
+      }
+
+      // Advance playhead if playing
+      if (state.tab.playing && targetNote) {
+        const beatsPerSec = (song.bpm / 60.0) * state.tab.speed;
+        const canAdvance = !state.tab.waitForNote || userMatchesTarget;
+
+        if (canAdvance) {
+          state.tab.noteProgressBeats += dtSec * beatsPerSec;
+          if (userMatchesTarget) {
+            state.tab.score += Math.round(dtSec * 120);
+          }
+          if (state.tab.noteProgressBeats >= targetNote.beats) {
+            state.tab.noteProgressBeats = 0;
+            state.tab.currentIndex++;
+            if (userMatchesTarget) state.tab.streak++;
+            if (state.tab.currentIndex >= notes.length) {
+              state.tab.currentIndex = 0; // Loop piece
+            }
+          }
+        }
+      }
+
+      // Coach Hint Update
+      const coachEl = document.getElementById('tabCoachHint');
+      if (targetNote) {
+        const arrowSym = targetNote.dir === 'blow' ? '↑ BLOW' : (targetNote.bend > 0 ? `↓' BEND (-${targetNote.bend})` : '↓ DRAW');
+        const colorCls = targetNote.dir === 'blow' ? 'text-cyan-300' : (targetNote.bend > 0 ? 'text-rose-400' : 'text-amber-300');
+        coachEl.innerHTML = `Target: <b class="${colorCls}">Hole #${targetNote.hole} ${arrowSym}</b> <span class="text-slate-400">("${targetNote.cue}")</span>`;
+      }
+
+      // Draw scrolling note blocks
+      let cumulativeBeatOffset = -state.tab.noteProgressBeats;
+      for (let i = state.tab.currentIndex; i < notes.length; i++) {
+        const n = notes[i];
+        const x = hitX + cumulativeBeatOffset * pixelsPerBeat;
+        const w = Math.max(46, n.beats * pixelsPerBeat - 8);
+
+        if (x > tw + 50) break;
+
+        const isCurrent = (i === state.tab.currentIndex);
+        const isBlow = n.dir === 'blow';
+        const isBend = n.bend > 0;
+
+        tabCtx.save();
+        tabCtx.fillStyle = isBend
+          ? (isCurrent ? 'rgba(244, 63, 94, 0.38)' : 'rgba(244, 63, 94, 0.18)')
+          : isBlow
+            ? (isCurrent ? 'rgba(6, 182, 212, 0.38)' : 'rgba(6, 182, 212, 0.18)')
+            : (isCurrent ? 'rgba(245, 158, 11, 0.38)' : 'rgba(245, 158, 11, 0.18)');
+
+        tabCtx.strokeStyle = isCurrent && userMatchesTarget
+          ? '#10b981'
+          : isBend ? '#f43f5e' : (isBlow ? '#06b6d4' : '#f59e0b');
+        tabCtx.lineWidth = isCurrent ? 2.2 : 1.2;
+
+        tabCtx.beginPath();
+        tabCtx.roundRect(x, 12, w, th - 24, 8);
+        tabCtx.fill();
+        tabCtx.stroke();
+
+        // Tab Notation Label (e.g. ↑4 or ↓3'')
+        const bendTicks = n.bend > 0 ? "'".repeat(n.bend) : '';
+        const tabText = `${isBlow ? '↑' : '↓'}${n.hole}${bendTicks}`;
+        tabCtx.fillStyle = '#ffffff';
+        tabCtx.font = 'bold 14px "JetBrains Mono", monospace';
+        tabCtx.fillText(tabText, x + 10, 35);
+
+        // Lyric / Cue Subtitle
+        tabCtx.fillStyle = 'rgba(226, 232, 240, 0.8)';
+        tabCtx.font = '11px "Inter", sans-serif';
+        tabCtx.fillText(n.cue, x + 10, 54);
+        tabCtx.restore();
+
+        cumulativeBeatOffset += n.beats;
+      }
+
+      document.getElementById('tabScoreVal').textContent = state.tab.score;
+      document.getElementById('tabStreakVal').textContent = state.tab.streak;
+    }
+
+    /***************************************************************************
+     * 12. MASTER 60 FPS REAL-TIME PERFORMANCE LOOP
+     ***************************************************************************/
+    function updateTelemetryDOM() {
+      // Left Hand UI updates
+      const lhPct = Math.round(state.lh.normPinch * 100);
+      document.getElementById('lhPressureVal').textContent = `${lhPct}%`;
+      document.getElementById('lhPressureBar').style.width = `${lhPct}%`;
+      document.getElementById('lhRawRatio').textContent = state.lh.rawRatio.toFixed(2);
+      document.getElementById('lhPalmLen').textContent = state.lh.palmLength.toFixed(2);
+
+      const lhBadge = document.getElementById('lhStatusBadge');
+      if (state.lh.detected || state.virtualMode) {
+        lhBadge.textContent = state.virtualMode ? 'VIRTUAL' : 'TRACKING';
+        lhBadge.className = 'text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      } else {
+        lhBadge.textContent = 'AUTO-BREATH';
+        lhBadge.className = 'text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-slate-800 text-slate-400';
+      }
+
+      const wahHz = Math.round(420 + state.lh.wahPos * 1030);
+      document.getElementById('wahFreqReadout').textContent = `${wahHz} Hz`;
+      document.getElementById('wahCutoffBar').style.width = `${Math.round(state.lh.wahPos * 100)}%`;
+
+      document.getElementById('lhVelocityReadout').textContent = `${state.lh.velocity >= 0 ? '+' : ''}${state.lh.velocity.toFixed(2)} /s`;
+      const velBar = document.getElementById('lhVelocityBar');
+      const velPct = Math.min(50, Math.abs(state.lh.velocity) * 14);
+      if (state.lh.velocity >= 0) {
+        velBar.style.left = '50%';
+        velBar.style.width = `${velPct}%`;
+      } else {
+        velBar.style.left = `${50 - velPct}%`;
+        velBar.style.width = `${velPct}%`;
+      }
+
+      document.getElementById('vibratoDepthVal').textContent = `${Math.round(Math.abs(state.lh.vibratoCents))} ct`;
+      const tahrirEl = document.getElementById('tahrirStateText');
+      if (state.lh.tahrirActive) {
+        tahrirEl.textContent = 'تحریر ACTIVE';
+        tahrirEl.className = 'font-mono-tech text-[10px] text-rose-400 font-bold';
+      } else {
+        tahrirEl.textContent = 'READY';
+        tahrirEl.className = 'font-mono-tech text-[10px] text-slate-500';
+      }
+
+      // Right Hand UI updates
+      const rhBadge = document.getElementById('rhStatusBadge');
+      if (state.rh.detected || state.virtualMode) {
+        rhBadge.textContent = state.virtualMode ? 'VIRTUAL' : 'LOCKED';
+        rhBadge.className = 'text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30';
+      } else {
+        rhBadge.textContent = 'WAITING';
+        rhBadge.className = 'text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-slate-800 text-slate-400';
+      }
+
+      document.getElementById('rhPinchVal').textContent = `Hole #${state.rh.hole} (${state.activeNoteName})`;
+      document.getElementById('rhPinchCursor').style.left = `${Math.min(99, state.rh.normPinch * 100)}%`;
+      document.getElementById('rhLockWindow').style.left = `${(state.rh.hole - 1) * 10}%`;
+      document.getElementById('rhRawRatio').textContent = state.rh.rawRatio.toFixed(2);
+
+      const dirBadge = document.getElementById('rhDirectionBadge');
+      if (Math.abs(state.rh.bendSemitones) > 0.25) {
+        dirBadge.textContent = `↓' BEND (${state.rh.bendSemitones.toFixed(1)} st)`;
+        dirBadge.className = 'font-mono-tech font-bold text-[11px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40';
+      } else if (state.rh.direction === 'blow') {
+        dirBadge.textContent = '↑ BLOW (دمیدن)';
+        dirBadge.className = 'font-mono-tech font-bold text-[11px] px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30';
+      } else {
+        dirBadge.textContent = '↓ DRAW (مکیدن)';
+        dirBadge.className = 'font-mono-tech font-bold text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      }
+
+      const vertPct = Math.max(2, Math.min(98, state.rh.palmY * 100));
+      document.getElementById('rhVerticalCursor').style.left = `${vertPct}%`;
+      document.getElementById('rhBendSemitones').textContent = `${state.rh.bendSemitones.toFixed(2)} st`;
+      document.getElementById('rhMaxHoleBend').textContent = `-${state.rh.maxHoleBend.toFixed(1)} st`;
+
+      // Center Floating Note Pill
+      document.getElementById('hudBigNote').textContent = state.activeNoteName;
+      document.getElementById('hudFreqLabel').textContent = `${state.activeFreq.toFixed(1)} Hz`;
+      document.getElementById('hudDirectionLabel').textContent =
+        state.lh.normPinch < 0.06
+          ? `HOLE ${state.rh.hole} STANDBY`
+          : `HOLE ${state.rh.hole} • ${state.rh.direction.toUpperCase()}`;
+
+      // Calibration Modal Live Readouts
+      document.getElementById('calLhLive').textContent = state.lh.rawRatio.toFixed(3);
+      document.getElementById('calRhLive').textContent = state.rh.rawRatio.toFixed(3);
+    }
+
+    function masterLoop(nowMs) {
+      const dtSec = Math.min(0.1, (nowMs - state.lastRenderTime) / 1000.0);
+      state.lastRenderTime = nowMs;
+      const nowSec = nowMs / 1000.0;
+
+      // Update smoothed FPS indicator
+      if (dtSec > 0) {
+        state.fps = Math.round(state.fps * 0.9 + (1.0 / dtSec) * 0.1);
+        document.getElementById('fpsReadout').textContent = `${Math.min(60, state.fps)} FPS`;
+      }
+
+      // If in Virtual Simulator mode, feed virtual coordinates through 1-Euro Filter
+      if (state.virtualMode) {
+        const filteredX = filters.rhPinch.filter(state.virtualMouseX, nowSec);
+        const filteredY = filters.rhPalmY.filter(state.virtualMouseY, nowSec);
+        processRightHandPitch(filteredX, filteredY, 0.0);
+
+        const targetAir = state.mouseDownOnComb ? state.virtualAirflow : 0.0;
+        const filteredAir = filters.lhPinch.filter(targetAir, nowSec);
+        const vel = filters.lhPinch.getDerivative();
+        processLeftHandOrnamentation(filteredAir, vel, nowSec);
+      }
+
+      // Update Web Audio API Free-Reed Synthesizer
+      synth.updateFrame({
+        targetFreq: state.activeFreq,
+        hole: state.rh.hole,
+        direction: state.rh.direction,
+        bendSemitones: state.rh.bendSemitones,
+        breathPressure: state.lh.normPinch,
+        wahPosition: state.lh.wahPos,
+        vibratoCents: state.lh.vibratoCents,
+        tahrirActive: state.lh.tahrirActive,
+        tahrirSemitoneOffset: state.lh.tahrirPhase
+      });
+
+      // Render Canvases & DOM Telemetry
+      renderHUDCanvas(nowSec);
+      renderAndStepTablature(dtSec);
+      updateHarmonicaCombHighlight();
+      updateTelemetryDOM();
+
+      requestAnimationFrame(masterLoop);
+    }
+
+    /***************************************************************************
+     * 13. UI EVENT LISTENERS, CALIBRATION WIZARD & SETTINGS DRAWER
+     ***************************************************************************/
+    window.onload = () => {
+      resizeCanvases();
+      renderHarmonicaCombDOM();
+
+      // Start Camera & Audio Engine buttons
+      document.getElementById('btnStartEngine').addEventListener('click', startWebcamAndVision);
+      document.getElementById('btnOverlayStartCam').addEventListener('click', startWebcamAndVision);
+      document.getElementById('btnOverlayStartVirtual').addEventListener('click', enableVirtualSimulatorMode);
+
+      document.getElementById('btnVirtualSim').addEventListener('click', () => {
+        if (state.virtualMode) {
+          state.virtualMode = false;
+          document.getElementById('virtualSimState').textContent = 'OFF';
+          document.getElementById('virtualSimState').className = 'text-slate-400 font-bold';
+        } else {
+          enableVirtualSimulatorMode();
+        }
+      });
+
+      // Key, Tuning & Axis Selectors
+      document.getElementById('selectKey').addEventListener('change', (e) => {
+        state.key = e.target.value;
+        renderHarmonicaCombDOM();
+      });
+
+      document.getElementById('selectTuning').addEventListener('change', (e) => {
+        state.tuning = e.target.value;
+        renderHarmonicaCombDOM();
+      });
+
+      document.getElementById('selectDirectionMode').addEventListener('change', (e) => {
+        state.directionMode = e.target.value;
+      });
+
+      // Checkboxes & Hand Swap
+      document.getElementById('chkEnableTahrir').addEventListener('change', (e) => {
+        state.enableTahrir = e.target.checked;
+      });
+
+      document.getElementById('chkMagneticLock').addEventListener('change', (e) => {
+        state.magneticLock = e.target.checked;
+        document.getElementById('rhHystReadout').textContent = state.magneticLock
+          ? `LOCKED (±${(noteSelector.hysteresis * 100).toFixed(1)}%)`
+          : 'UNLOCKED (CONTINUOUS)';
+      });
+
+      document.getElementById('btnSwapHands').addEventListener('click', () => {
+        state.swapHands = !state.swapHands;
+      });
+
+      // Quick Articulation Override Buttons
+      const btnBlow = document.getElementById('btnForceBlow');
+      const btnDraw = document.getElementById('btnForceDraw');
+      const btnTahrir = document.getElementById('btnForceTahrir');
+
+      btnBlow.addEventListener('mousedown', () => { state.keyForceDraw = false; state.keyForceBend = false; });
+      btnDraw.addEventListener('mousedown', () => { state.keyForceDraw = true; });
+      btnDraw.addEventListener('mouseup', () => { state.keyForceDraw = false; });
+      btnTahrir.addEventListener('mousedown', () => { state.keyForceTahrir = true; });
+      btnTahrir.addEventListener('mouseup', () => { state.keyForceTahrir = false; });
+
+      // Tablature Player Controls
+      document.getElementById('selectSong').addEventListener('change', (e) => {
+        state.tab.songId = e.target.value;
+        state.tab.currentIndex = 0;
+        state.tab.noteProgressBeats = 0;
+        state.tab.score = 0;
+        state.tab.streak = 0;
+      });
+
+      document.getElementById('btnTabPlay').addEventListener('click', () => {
+        synth.init();
+        state.tab.playing = !state.tab.playing;
+        document.getElementById('tabPlayIcon').textContent = state.tab.playing ? '⏸' : '▶';
+        document.getElementById('tabPlayText').textContent = state.tab.playing ? 'Pause Tab' : 'Play Tab';
+      });
+
+      document.getElementById('btnTabReset').addEventListener('click', () => {
+        state.tab.currentIndex = 0;
+        state.tab.noteProgressBeats = 0;
+        state.tab.score = 0;
+        state.tab.streak = 0;
+      });
+
+      document.getElementById('chkWaitForNote').addEventListener('change', (e) => {
+        state.tab.waitForNote = e.target.checked;
+      });
+
+      document.getElementById('sliderTabSpeed').addEventListener('input', (e) => {
+        state.tab.speed = parseFloat(e.target.value);
+        document.getElementById('tabSpeedVal').textContent = `${Math.round(state.tab.speed * 100)}%`;
+      });
+
+      // Calibration Modal Controls
+      const modalCalib = document.getElementById('modalCalibration');
+      document.getElementById('btnOpenCalib').addEventListener('click', () => {
+        modalCalib.classList.remove('hidden');
+        modalCalib.classList.add('flex');
+      });
+      const closeCalib = () => {
+        modalCalib.classList.add('hidden');
+        modalCalib.classList.remove('flex');
+      };
+      document.getElementById('btnCloseCalib').addEventListener('click', closeCalib);
+      document.getElementById('btnDoneCalib').addEventListener('click', closeCalib);
+
+      document.getElementById('btnCaptureClosed').addEventListener('click', () => {
+        if (state.lh.rawRatio > 0.01) state.calib.lhMin = state.lh.rawRatio;
+        if (state.rh.rawRatio > 0.01) state.calib.rhMin = state.rh.rawRatio;
+        document.getElementById('calLhMin').textContent = state.calib.lhMin.toFixed(2);
+        document.getElementById('calRhMin').textContent = state.calib.rhMin.toFixed(2);
+      });
+
+      document.getElementById('btnCaptureOpen').addEventListener('click', () => {
+        if (state.lh.rawRatio > state.calib.lhMin + 0.1) state.calib.lhMax = state.lh.rawRatio;
+        if (state.rh.rawRatio > state.calib.rhMin + 0.1) state.calib.rhMax = state.rh.rawRatio;
+        document.getElementById('calLhMax').textContent = state.calib.lhMax.toFixed(2);
+        document.getElementById('calRhMax').textContent = state.calib.rhMax.toFixed(2);
+      });
+
+      document.getElementById('btnCaptureHorizon').addEventListener('click', () => {
+        if (state.rh.detected) {
+          state.calib.rhHorizonY = state.rh.palmY;
+        }
+      });
+
+      document.getElementById('btnResetCalibDefaults').addEventListener('click', () => {
+        state.calib = { lhMin: 0.17, lhMax: 1.12, rhMin: 0.17, rhMax: 1.12, rhHorizonY: 0.50 };
+        document.getElementById('calLhMin').textContent = '0.17';
+        document.getElementById('calLhMax').textContent = '1.12';
+        document.getElementById('calRhMin').textContent = '0.17';
+        document.getElementById('calRhMax').textContent = '1.12';
+      });
+
+      // DSP & 1-Euro Filter Settings Drawer Controls
+      const modalSettings = document.getElementById('modalSettings');
+      document.getElementById('btnToggleSettings').addEventListener('click', () => {
+        modalSettings.classList.remove('hidden');
+        modalSettings.classList.add('flex');
+      });
+      const closeSettings = () => {
+        modalSettings.classList.add('hidden');
+        modalSettings.classList.remove('flex');
+      };
+      document.getElementById('btnCloseSettings').addEventListener('click', closeSettings);
+      document.getElementById('btnDoneSettings').addEventListener('click', closeSettings);
+
+      document.getElementById('sliderMinCutoff').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        document.getElementById('valMinCutoff').textContent = `${val.toFixed(2)} Hz`;
+        updateAllOneEuroParams(val, filters.rhPinch.beta);
+      });
+
+      document.getElementById('sliderBeta').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        document.getElementById('valBeta').textContent = val.toFixed(3);
+        updateAllOneEuroParams(filters.rhPinch.minCutoff, val);
+      });
+
+      document.getElementById('sliderHysteresis').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        noteSelector.hysteresis = val;
+        document.getElementById('valHysteresis').textContent = `${(val * 100).toFixed(1)}%`;
+        document.getElementById('rhHystReadout').textContent = `LOCKED (±${(val * 100).toFixed(1)}%)`;
+      });
+
+      document.getElementById('sliderGamma').addEventListener('input', (e) => {
+        state.gamma = parseFloat(e.target.value);
+        document.getElementById('valGamma').textContent = state.gamma.toFixed(2);
+      });
+
+      document.getElementById('sliderReedDrive').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        synth.params.reedDrive = val;
+        synth.updateWaveShaperCurve(val);
+        document.getElementById('valReedDrive').textContent = `${Math.round(val * 100)}%`;
+      });
+
+      document.getElementById('sliderBreathNoise').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        synth.params.breathNoiseLevel = val;
+        document.getElementById('valBreathNoise').textContent = `${Math.round(val * 100)}%`;
+      });
+
+      document.getElementById('sliderReedChiff').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        synth.params.reedChiffLevel = val;
+        document.getElementById('valReedChiff').textContent = `${Math.round(val * 100)}%`;
+      });
+
+      document.getElementById('sliderReverbMix').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        synth.params.reverbMix = val;
+        synth.updateReverbMix(val);
+        document.getElementById('valReverbMix').textContent = `${Math.round(val * 100)}%`;
+      });
+
+      // Start the 60 FPS workstation loop immediately
+      requestAnimationFrame(masterLoop);
+    };
+  </script>
+</body>
+</html>
