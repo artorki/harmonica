@@ -181,8 +181,8 @@
         <div class="flex items-center bg-cyan-500/10 border border-cyan-500/40 rounded-lg px-2 py-1 shadow-inner" title="Widens each hole's finger distance so melodies are easy and accurate to play">
           <span class="text-[10px] font-mono-tech uppercase text-cyan-300 mr-1.5">SPAN</span>
           <select id="selectHoleSpan" class="bg-transparent text-cyan-300 font-mono-tech font-bold text-xs focus:outline-none cursor-pointer">
-            <option value="core5" selected>Melodic Core (Holes 3–7 • دقت ۲.۵ برابر)</option>
-            <option value="wide7">Extended Melody (Holes 2–8 • دقت ۱.۶ برابر)</option>
+            <option value="core5" selected>Melodic Core (Holes 3–7 • پهنای ۲ برابر)</option>
+            <option value="wide7">Extended Melody (Holes 2–8 • پهنای ۱.۴۳ برابر)</option>
             <option value="full10">Full 10-Hole (Holes 1–10 • کامل)</option>
           </select>
         </div>
@@ -215,7 +215,7 @@
         </div>
 
         <!-- Blow/Draw Gesture Mode Selector -->
-        <div class="hidden 2xl:flex items-center bg-slate-900/90 border border-slate-700/70 rounded-lg px-2 py-1">
+        <div class="flex items-center bg-slate-900/90 border border-slate-700/70 rounded-lg px-2 py-1">
           <span class="text-[10px] font-mono-tech uppercase text-slate-400 mr-1.5">BLOW/DRAW</span>
           <select id="selectDirectionMode" class="bg-transparent text-emerald-300 font-mono-tech font-semibold text-xs focus:outline-none cursor-pointer">
             <option value="palmY" selected>Palm Height Y + Auto-Freeze Lock</option>
@@ -279,7 +279,7 @@
             </div>
             <div class="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-slate-800 relative">
               <!-- Gate threshold marker -->
-              <div id="lhGateLine" class="absolute top-0 bottom-0 w-0.5 bg-rose-500 z-10" style="left: 8%;" title="Acoustic Reed Gate"></div>
+              <div id="lhGateLine" class="absolute top-0 bottom-0 w-0.5 bg-rose-500 z-10" style="left: 7%;" title="Acoustic Reed Gate"></div>
               <div id="lhPressureBar" class="h-full rounded-full bg-gradient-to-r from-amber-600 via-amber-400 to-yellow-300 transition-none" style="width: 0%;"></div>
             </div>
             <div class="flex justify-between text-[10px] font-mono-tech text-slate-500">
@@ -352,10 +352,10 @@
           <div class="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5 pointer-events-none">
             <div class="px-2 py-0.5 rounded bg-slate-950/85 border border-slate-800 text-[10px] font-mono-tech flex items-center gap-1.5">
               <span id="fpsIndicator" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span id="fpsReadout" class="text-slate-300">60 FPS</span>
+              <span id="fpsReadout" class="text-slate-300">-- FPS</span>
             </div>
             <div class="px-2 py-0.5 rounded bg-slate-950/85 border border-slate-800 text-[10px] font-mono-tech text-cyan-300">
-              1-Euro: <span id="filterReadout">β=0.04 / fc=1.4Hz</span>
+              1-Euro: <span id="filterReadout">β=0.800 / fc=2.2Hz</span>
             </div>
           </div>
 
@@ -487,7 +487,7 @@
             <input type="checkbox" id="chkMagneticLock" checked class="rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0">
             <span>Pitch-Gravity &amp; Anti-Slip Lock</span>
           </label>
-          <span id="activeScaleNoteCount" class="font-mono-tech text-[10px] text-cyan-400">Holes 3–7 (5x Wide)</span>
+          <span id="activeScaleNoteCount" class="font-mono-tech text-[10px] text-cyan-400">Holes 3–7 (2x wider zones)</span>
         </div>
       </section>
     </div>
@@ -602,12 +602,12 @@
         <div class="space-y-1">
           <div class="text-amber-400 font-bold">LEFT HAND (Airflow/Wah)</div>
           <div class="text-slate-400">Live Ratio: <b id="calLhLive" class="text-white">0.000</b></div>
-          <div class="text-slate-500 text-[11px]">Range: [<span id="calLhMin">0.18</span> – <span id="calLhMax">1.15</span>]</div>
+          <div class="text-slate-500 text-[11px]">Range: [<span id="calLhMin">0.02</span> – <span id="calLhMax">0.68</span>]</div>
         </div>
         <div class="space-y-1">
           <div class="text-cyan-400 font-bold">RIGHT HAND (Hole/Pitch)</div>
           <div class="text-slate-400">Live Ratio: <b id="calRhLive" class="text-white">0.000</b></div>
-          <div class="text-slate-500 text-[11px]">Range: [<span id="calRhMin">0.18</span> – <span id="calRhMax">1.15</span>]</div>
+          <div class="text-slate-500 text-[11px]">Range: [<span id="calRhMin">0.02</span> – <span id="calRhMax">0.68</span>]</div>
         </div>
       </div>
 
@@ -670,19 +670,19 @@
           <div>
             <div class="flex justify-between mb-1">
               <span class="text-slate-300">1-Euro Min Cutoff (<span class="font-mono-tech">fc_min</span>)</span>
-              <span id="valMinCutoff" class="font-mono-tech text-cyan-300">1.40 Hz</span>
+              <span id="valMinCutoff" class="font-mono-tech text-cyan-300">2.20 Hz</span>
             </div>
-            <input type="range" id="sliderMinCutoff" min="0.3" max="4.0" step="0.1" value="1.4" class="w-full">
+            <input type="range" id="sliderMinCutoff" min="0.3" max="8.0" step="0.1" value="2.2" class="w-full">
             <p class="text-[10px] text-slate-500 mt-0.5">Lower = more jitter suppression during slow sustained notes.</p>
           </div>
 
           <div>
             <div class="flex justify-between mb-1">
               <span class="text-slate-300">1-Euro Speed Coefficient (<span class="font-mono-tech">β</span>)</span>
-              <span id="valBeta" class="font-mono-tech text-cyan-300">0.040</span>
+              <span id="valBeta" class="font-mono-tech text-cyan-300">0.800</span>
             </div>
-            <input type="range" id="sliderBeta" min="0.001" max="0.200" step="0.005" value="0.040" class="w-full">
-            <p class="text-[10px] text-slate-500 mt-0.5">Higher = faster zero-latency snap during rapid trills.</p>
+            <input type="range" id="sliderBeta" min="0" max="2.0" step="0.05" value="0.80" class="w-full">
+            <p class="text-[10px] text-slate-500 mt-0.5">Higher = faster response during deliberate movements.</p>
           </div>
 
           <div>
@@ -805,16 +805,28 @@
           this.lastDerivative = 0;
           return this.xFilter.FilterWithAlpha(value, 1.0);
         }
+        if (timestampSec <= this.lastTime) return this.xFilter.s;
+        if (timestampSec - this.lastTime > 0.3) {
+          this.reset();
+          return this.filter(value, timestampSec);
+        }
         const dt = Math.max(0.001, timestampSec - this.lastTime);
         this.lastTime = timestampSec;
 
-        const prevX = this.xFilter.initialized ? this.xFilter.s : value;
+        const prevX = this.xFilter.lastValue();
         const dx = (value - prevX) / dt;
         const edx = this.dxFilter.FilterWithAlpha(dx, this.alpha(this.dCutoff, dt));
         this.lastDerivative = edx;
 
         const cutoff = this.minCutoff + this.beta * Math.abs(edx);
         return this.xFilter.FilterWithAlpha(value, this.alpha(cutoff, dt));
+      }
+
+      reset() {
+        this.lastTime = null;
+        this.lastDerivative = 0;
+        this.xFilter.initialized = false;
+        this.dxFilter.initialized = false;
       }
 
       getDerivative() {
@@ -825,7 +837,7 @@
     /**
      * Enhanced Schmitt-Trigger + Pitch-Gravity Magnetic Note Selector (V2)
      * - Supports focused melodic ranges (e.g. Holes 3..7 = 5 holes across full finger span)
-     *   so each hole has 2.5x wider physical finger distance.
+     *   so each hole has 2x wider physical finger distance.
      * - Implements a non-linear "Magnetic Well" (plateau) inside each hole zone.
      * - Implements Vertical Cross-Talk Freeze: when the user moves their hand up/down
      *   to switch between Blow and Draw, the hole is temporarily frozen so biomechanical
@@ -853,10 +865,11 @@
           this.maxHole = 10;
         }
         this.currentHole = Math.max(this.minHole, Math.min(this.maxHole, this.currentHole));
+        this.freezeUntilMs = 0;
       }
 
-      triggerVerticalFreeze(durationMs = 190) {
-        this.freezeUntilMs = Math.max(this.freezeUntilMs, performance.now() + durationMs);
+      triggerVerticalFreeze(durationMs = 100) {
+        this.freezeUntilMs = performance.now() + durationMs;
       }
 
       update(normPinch, enabled = true, nowMs = performance.now(), targetTabHole = null) {
@@ -998,6 +1011,7 @@
         }
 
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) throw new Error("Web Audio is unavailable in this browser");
         this.ctx = new AudioCtx({ latencyHint: 'interactive' });
 
         // 1. Construct Authentic Acoustic Free-Reed PeriodicWave
@@ -1208,6 +1222,7 @@
         this.noiseNode.start(now);
 
         this.isStarted = true;
+        if (this.ctx.state === "suspended") await this.ctx.resume();
       }
 
       setAcousticModel(modelName) {
@@ -1352,7 +1367,7 @@
       }) {
         if (!this.isStarted || !this.ctx) return;
         const now = this.ctx.currentTime;
-        const gateThreshold = 0.06;
+        const gateThreshold = this.gateOpen ? 0.045 : 0.07;
 
         if (breathPressure < gateThreshold) {
           // Free reed decays naturally over ~35ms inside the brass slot
@@ -1364,7 +1379,7 @@
         }
 
         // Normalize effective airflow above gate
-        const normAir = Math.min(1.0, (breathPressure - gateThreshold) / (1.0 - gateThreshold));
+        const normAir = Math.max(0, Math.min(1, (breathPressure - 0.045) / 0.955));
 
         // Check if we articulated a new hole, direction, or attack transient
         const holeChanged = hole !== this.lastHole || direction !== this.lastDirection;
@@ -1584,8 +1599,8 @@
      * 5. GLOBAL WORKSTATION STATE & 1-EURO FILTER INSTANCES
      ***************************************************************************/
     const synth = new HarmonicaPhysicalEngine();
-    const noteSelector = new SchmittNoteSelector(10, 0.032);
-    noteSelector.setSpanMode('core5'); // Default to Melodic Core (Holes 3-7) for 2.5x pinch accuracy!
+    const noteSelector = new SchmittNoteSelector(10, 0.022);
+    noteSelector.setSpanMode('core5'); // Default to Melodic Core (Holes 3-7) for 2x wider zones!
 
     const state = {
       key: 'C',
@@ -1628,6 +1643,7 @@
         wristAngle: 0.0,
         hole: 4,
         direction: 'blow',  // 'blow' | 'draw'
+        gestureDirection: 'blow',
         bendSemitones: 0.0,
         maxHoleBend: 1.0,
         landmarks: null
@@ -1645,6 +1661,8 @@
       virtualMouseY: 0.38,
       virtualAirflow: 0.78,
       keyForceDraw: false,
+      keyForceBlow: false,
+      directHole: null,
       keyForceBend: false,
       keyForceTahrir: false,
 
@@ -1668,10 +1686,10 @@
 
     // Instantiate 1-Euro Filters for Left & Right Hand metrics
     const filters = {
-      lhPinch: new OneEuroFilter(1.4, 0.04, 1.0),
-      rhPinch: new OneEuroFilter(1.4, 0.04, 1.0),
-      rhPalmY: new OneEuroFilter(1.5, 0.05, 1.0),
-      rhWristAngle: new OneEuroFilter(1.5, 0.05, 1.0),
+      lhPinch: new OneEuroFilter(2.2, 0.8, 1.0),
+      rhPinch: new OneEuroFilter(2.2, 0.8, 1.0),
+      rhPalmY: new OneEuroFilter(2.2, 0.8, 1.0),
+      rhWristAngle: new OneEuroFilter(2.2, 0.8, 1.0),
       // 21 Landmark X/Y filters per hand for jitter-free AR skeleton rendering
       lhLandmarksX: Array.from({ length: 21 }, () => new OneEuroFilter(1.8, 0.06, 1.0)),
       lhLandmarksY: Array.from({ length: 21 }, () => new OneEuroFilter(1.8, 0.06, 1.0)),
@@ -1686,6 +1704,8 @@
       filters.rhPinch.beta = beta;
       filters.rhPalmY.minCutoff = minCutoff;
       filters.rhPalmY.beta = beta;
+      filters.rhWristAngle.minCutoff = minCutoff;
+      filters.rhWristAngle.beta = beta;
       document.getElementById('filterReadout').textContent = `β=${beta.toFixed(3)} / fc=${minCutoff.toFixed(1)}Hz`;
     }
 
@@ -1694,13 +1714,13 @@
      * Fixes perspective foreshortening & MediaPipe Z-depth noise:
      * 1. Uses pure 2D image-plane distance for Thumb-Index (4,8) to avoid noisy Z.
      * 2. Normalizes by a Composite Pose-Invariant Hand Scale (maximum of palm length,
-     *    index MCP base, knuckle width * 1.45, and proximal index bone * 2.2) so
-     *    rotating the hand sideways or tilting for Blow/Draw NEVER alters the ratio!
+     *    index MCP base, knuckle width * 1.45, and proximal index bone * 2.2) to
+     *    reduce scale changes during moderate hand rotation and tilting.
      * 3. Subtracts anatomical finger-pad thickness (0.14 * palmScale) so touching
      *    thumb and index together reads a true 0.00!
      ***************************************************************************/
-    function calc2DDistance(lmA, lmB) {
-      const dx = lmA.x - lmB.x;
+    function calc2DDistance(lmA, lmB, aspect = videoEl.videoWidth / videoEl.videoHeight || 1) {
+      const dx = (lmA.x - lmB.x) * aspect;
       const dy = lmA.y - lmB.y;
       return Math.sqrt(dx * dx + dy * dy);
     }
@@ -1710,7 +1730,7 @@
       const rawPinch2D = calc2DDistance(landmarks[4], landmarks[8]);
 
       // Composite Pose-Invariant Reference Hand Scale:
-      // Remains constant even if the hand tilts up/down or turns sideways to the camera!
+      // Reduces scale variation as the hand tilts in front of the camera.
       const lenWristToMiddle = calc2DDistance(landmarks[0], landmarks[9]);
       const lenWristToIndex = calc2DDistance(landmarks[0], landmarks[5]);
       const lenKnuckleWidth = calc2DDistance(landmarks[5], landmarks[17]) * 1.45;
@@ -1797,13 +1817,6 @@
       state.rh.palmY = palmY;
       state.rh.wristAngle = wristAngle;
 
-      // Cross-Talk Freeze: If the user is moving their Right Hand rapidly up/down
-      // to switch between Blow and Draw, freeze the hole selection for 180ms so
-      // their pinch doesn't accidentally slip to a neighboring hole!
-      if (Math.abs(palmYVelocity) > 0.55 && state.magneticLock) {
-        noteSelector.triggerVerticalFreeze(180);
-      }
-
       // Check if Tab Player has a current target hole to give gentle magnetic assistance
       let targetTabHole = null;
       if (state.tab.playing) {
@@ -1813,56 +1826,60 @@
       }
 
       // 1. Hole Selection with Schmitt Hysteresis Lock & Active Span Mapping
-      const hole = noteSelector.update(shapedPinch, state.magneticLock, performance.now(), targetTabHole);
-      state.rh.hole = hole;
+      const previousDirection = state.rh.gestureDirection;
+      updateGestureDirection(palmY, wristAngle);
+      if (!state.virtualMode && state.magneticLock && state.directionMode === 'palmY' &&
+          previousDirection !== state.rh.gestureDirection && Math.abs(palmYVelocity) > 0.35) {
+        noteSelector.triggerVerticalFreeze();
+      }
+      state.rh.hole = noteSelector.update(normPinch, state.magneticLock, performance.now(), targetTabHole);
+      updateActivePitch();
+    }
+
+    function updateGestureDirection(palmY, wristAngle) {
+      if (state.directionMode === 'hybridKey' && !state.virtualMode) {
+        state.rh.gestureDirection = 'blow';
+        return;
+      }
+      const wrist = !state.virtualMode && state.directionMode === 'wristRoll';
+      const value = wrist ? wristAngle : palmY;
+      const center = wrist ? 0.12 : state.calib.rhHorizonY;
+      const deadband = wrist ? 0.055 : 0.025;
+      if (value > center + deadband) state.rh.gestureDirection = 'draw';
+      else if (value < center - deadband) state.rh.gestureDirection = 'blow';
+    }
+
+    function updateActivePitch() {
+      const { hole, palmY, wristAngle } = state.rh;
 
       const tuningObj = TUNING_SYSTEMS[state.tuning];
-      const maxBend = tuningObj.maxBend[hole - 1] || 1.0;
-      state.rh.maxHoleBend = maxBend;
+      const maxBend = tuningObj.maxBend[hole - 1] ?? 0;
 
-      // 2. Determine Blow vs Draw and Continuous Bend Depth
-      let dir = 'blow';
-      let bendNorm = 0.0; // 0.0 = unbent, 1.0 = max hole bend
 
-      if (state.directionMode === 'hybridKey' || state.virtualMode) {
-        if (state.keyForceDraw || state.keyForceBend) {
-          dir = 'draw';
-          bendNorm = state.keyForceBend ? 0.85 : 0.0;
-        } else if (palmY > state.calib.rhHorizonY + 0.04) {
-          dir = 'draw';
-          bendNorm = Math.max(0.0, Math.min(1.0, (palmY - (state.calib.rhHorizonY + 0.16)) / 0.22));
-        }
-      } else if (state.directionMode === 'wristRoll') {
-        // Wrist angle threshold
-        if (wristAngle > 0.12) {
-          dir = 'draw';
-          bendNorm = Math.max(0.0, Math.min(1.0, (wristAngle - 0.35) / 0.45));
-        }
-      } else {
-        // Default: Palm Height Y (Upper half = BLOW, Lower half = DRAW, Deep lower = BEND)
-        const horizon = state.calib.rhHorizonY;
-        if (palmY > horizon) {
-          dir = 'draw';
-          const drawDepth = palmY - horizon;
-          if (drawDepth > 0.13) {
-            bendNorm = Math.max(0.0, Math.min(1.0, (drawDepth - 0.13) / 0.20));
-          }
-        } else {
-          dir = 'blow';
-          // High holes (8, 9, 10) support Blow Bends when raised very high
-          const blowDepth = horizon - palmY;
-          if (hole >= 8 && blowDepth > 0.20) {
-            bendNorm = Math.max(0.0, Math.min(1.0, (blowDepth - 0.20) / 0.16));
-          }
-        }
+      let dir = state.rh.gestureDirection;
+      let bendNorm = 0;
+      if (state.virtualMode || state.directionMode === 'palmY') {
+        const depth = palmY - state.calib.rhHorizonY;
+        if (dir === 'draw') bendNorm = Math.max(0, Math.min(1, (depth - 0.13) / 0.20));
+        else if (hole >= 8) bendNorm = Math.max(0, Math.min(1, (-depth - 0.20) / 0.16));
+      } else if (state.directionMode === 'wristRoll' && dir === 'draw') {
+        bendNorm = Math.max(0, Math.min(1, (wristAngle - 0.35) / 0.45));
       }
 
-      // Keyboard overrides always work in any mode for extra performance flexibility
-      if (state.keyForceDraw) dir = 'draw';
-      if (state.keyForceBend) {
+      if (state.keyForceBlow) { dir = 'blow'; bendNorm = 0; }
+      else if (state.keyForceDraw || state.keyForceBend) {
+        if (dir !== 'draw') bendNorm = 0;
         dir = 'draw';
-        bendNorm = Math.max(bendNorm, 0.75);
+        if (state.keyForceBend) {
+          if (state.tuning === 'richter' && hole >= 8) dir = 'blow';
+          bendNorm = 1;
+        }
       }
+
+      // Richter draw bends belong to holes 1–6; high-register bends are blow bends.
+      const bendSupported = state.tuning !== 'richter' || (dir === 'draw' ? hole <= 6 : hole >= 8);
+      if (!bendSupported) bendNorm = 0;
+      state.rh.maxHoleBend = bendSupported ? maxBend : 0;
 
       state.rh.direction = dir;
       state.rh.bendSemitones = -bendNorm * maxBend;
@@ -1891,6 +1908,7 @@
         `KEY OF ${state.key} • ${tuningObj.name.toUpperCase()}`;
 
       grid.innerHTML = '';
+      lastCombVisual = '';
 
       for (let h = 1; h <= 10; h++) {
         const blowMidi = rootMidi + tuningObj.blow[h - 1];
@@ -1911,7 +1929,7 @@
 
           <!-- Blow Note (Top) -->
           <div class="my-1 text-center">
-            <div class="text-[9px] font-mono-tech text-cyan-400/80">↑ BLOW</div>
+            <div class="text-[9px] font-mono-tech text-cyan-400/80">↑ BLOW ${state.tuning === "richter" && h >= 8 ? `<span class="text-rose-400">(-${maxBend})</span>` : ""}</div>
             <div class="font-display font-bold text-xs sm:text-sm text-cyan-200">${blowName}</div>
           </div>
 
@@ -1923,62 +1941,50 @@
           <!-- Draw Note (Bottom) -->
           <div class="mt-1 text-center">
             <div class="font-display font-bold text-xs sm:text-sm text-amber-200">${drawName}</div>
-            <div class="text-[9px] font-mono-tech text-amber-400/80">↓ DRAW ${maxBend >= 1 ? `<span class="text-rose-400">(-${maxBend})</span>` : ''}</div>
+            <div class="text-[9px] font-mono-tech text-amber-400/80">↓ DRAW ${maxBend >= 1 && (state.tuning !== "richter" || h <= 6) ? `<span class="text-rose-400">(-${maxBend})</span>` : ''}</div>
           </div>
         `;
-
-        // Allow direct mouse/touch playing on the harmonica comb
-        const triggerHoleMouse = (e) => {
-          const rect = cell.getBoundingClientRect();
-          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-          const relY = (clientY - rect.top) / rect.height;
-          state.mouseDownOnComb = true;
-          state.virtualMode = true;
-          document.getElementById('virtualSimState').textContent = 'ON';
-          document.getElementById('virtualSimState').className = 'text-emerald-400 font-bold';
-          document.getElementById('camOverlayPrompt').classList.add('hidden');
-          synth.init();
-
-          // Map clicked hole (1..10) accurately even if a focused span is active
-          if (h < noteSelector.minHole || h > noteSelector.maxHole) {
-            noteSelector.setSpanMode('full10');
-            document.getElementById('selectHoleSpan').value = 'full10';
-            document.getElementById('activeScaleNoteCount').textContent = 'Holes 1–10 (Full)';
-          }
-          state.virtualMouseX = noteSelector.holeToNormalizedCenter(h);
-          state.virtualMouseY = relY < 0.48 ? 0.30 : (relY > 0.78 ? 0.78 : 0.60);
-          state.virtualAirflow = 0.85;
-        };
-
-        cell.addEventListener('mousedown', triggerHoleMouse);
-        cell.addEventListener('mouseenter', (e) => {
-          if (e.buttons === 1) triggerHoleMouse(e);
-        });
-        cell.addEventListener('touchstart', (e) => {
-          e.preventDefault();
-          triggerHoleMouse(e);
-        }, { passive: false });
 
         grid.appendChild(cell);
       }
     }
 
-    window.addEventListener('mouseup', () => {
-      if (state.mouseDownOnComb) {
-        state.mouseDownOnComb = false;
-      }
+    const combGrid = document.getElementById('harmonicaHolesGrid');
+    let playingPointer = null;
+    function pointAtComb(e) {
+      const cell = document.elementFromPoint(e.clientX, e.clientY)?.closest('.hole-cell');
+      if (!cell || !combGrid.contains(cell)) { state.mouseDownOnComb = false; return; }
+      const rect = cell.getBoundingClientRect();
+      const y = (e.clientY - rect.top) / rect.height;
+      setDirectHole(Number(cell.id.split('-')[1]));
+      const horizon = state.calib.rhHorizonY;
+      state.virtualMouseY = y < 0.48 ? horizon - 0.10 : y > 0.78 ? Math.min(1, horizon + 0.33) : horizon + 0.09;
+      state.mouseDownOnComb = true;
+    }
+    combGrid.style.touchAction = 'none';
+    combGrid.addEventListener('pointerdown', e => {
+      if (playingPointer !== null || e.button !== 0) return;
+      e.preventDefault(); enableVirtualSimulatorMode();
+      playingPointer = e.pointerId;
+      combGrid.setPointerCapture(e.pointerId);
+      pointAtComb(e);
     });
-    window.addEventListener('touchend', () => {
-      if (state.mouseDownOnComb) {
-        state.mouseDownOnComb = false;
-      }
-    });
+    combGrid.addEventListener('pointermove', e => { if (playingPointer === e.pointerId) pointAtComb(e); });
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      combGrid.addEventListener(event, e => {
+        if (playingPointer === e.pointerId) { playingPointer = null; state.mouseDownOnComb = false; }
+      });
+    }
 
+    let lastCombVisual = '';
     function updateHarmonicaCombHighlight() {
       const activeHole = state.rh.hole;
-      const isPlaying = state.lh.normPinch >= 0.06;
+      const isPlaying = synth.gateOpen;
       const dir = state.rh.direction;
       const isBent = Math.abs(state.rh.bendSemitones) > 0.25;
+      const visual = `${activeHole}/${isPlaying}/${dir}/${isBent}/${Math.round(state.lh.normPinch * 100)}`;
+      if (visual === lastCombVisual) return;
+      lastCombVisual = visual;
 
       for (let h = 1; h <= 10; h++) {
         const cell = document.getElementById(`holeCell-${h}`);
@@ -1994,7 +2000,7 @@
           if (isPlaying) {
             if (isBent) {
               cell.classList.add('active-bend');
-              arrow.textContent = "↓' BEND";
+              arrow.textContent = `${dir === "blow" ? "↑" : "↓"}' BEND`;
               arrow.className = "text-rose-400 font-bold";
             } else if (dir === 'blow') {
               cell.classList.add('active-blow');
@@ -2022,165 +2028,262 @@
      ***************************************************************************/
     let mpHands = null;
     let cameraActive = false;
+    let cameraStarting = false;
+    let cameraGeneration = 0;
+    let lastVisionMs = 0;
+    let visionFps = 0;
+    let dualHandSession = false;
+    let lastAnyHandMs = 0;
     const videoEl = document.getElementById('webcamVideo');
 
-    async function startWebcamAndVision() {
-      try {
-        await synth.init();
-        document.getElementById('camErrorMsg').classList.add('hidden');
-        document.getElementById('btnStartText').textContent = 'Initializing Vision...';
-
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
-            frameRate: { ideal: 60 }
-          },
-          audio: false
-        });
-
-        videoEl.srcObject = stream;
-        await videoEl.play();
-
-        mpHands = new Hands({
-          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}`
-        });
-
-        mpHands.setOptions({
-          maxNumHands: 2,
-          modelComplexity: 1,
-          minDetectionConfidence: 0.65,
-          minTrackingConfidence: 0.65
-        });
-
-        mpHands.onResults(onMediaPipeHandsResults);
-
-        cameraActive = true;
-        state.virtualMode = false;
-        document.getElementById('virtualSimState').textContent = 'OFF';
-        document.getElementById('virtualSimState').className = 'text-slate-400 font-bold';
-        document.getElementById('camOverlayPrompt').classList.add('hidden');
-        document.getElementById('btnStartText').textContent = 'Engine Active (60Hz)';
-        document.getElementById('statusDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
-
-        // Start 60 FPS vision frame pump
-        pumpVideoFrame();
-      } catch (err) {
-        const msgEl = document.getElementById('camErrorMsg');
-        msgEl.textContent = `Camera access unavailable (${err.message || 'Permission denied'}). Switching to Virtual Mouse/Key Hand Simulator Mode!`;
-        msgEl.classList.remove('hidden');
-        enableVirtualSimulatorMode();
+    function resetHand(role) {
+      const hand = state[role];
+      hand.detected = false;
+      hand.landmarks = null;
+      hand.rawRatio = 0;
+      hand.palmLength = 0;
+      hand.rawHistory = [];
+      hand.lastSeenMs = 0;
+      filters[role + 'Pinch'].reset();
+      for (const filter of [...filters[role + 'LandmarksX'], ...filters[role + 'LandmarksY']]) filter.reset();
+      if (role === 'rh') {
+        filters.rhPalmY.reset();
+        filters.rhWristAngle.reset();
+        noteSelector.freezeUntilMs = 0;
       }
     }
 
-    async function pumpVideoFrame() {
-      if (!cameraActive) return;
-      if (videoEl.readyState >= 2 && mpHands) {
-        try {
-          await mpHands.send({ image: videoEl });
-        } catch (e) {
-          // Non-fatal frame drop protection
+    function silenceHands() {
+      processLeftHandOrnamentation(0, 0, performance.now() / 1000);
+      state.lh.vibratoCents = 0;
+      state.lh.tahrirActive = false;
+      state.lh.tahrirPhase = 0;
+      if (synth.gateOpen) synth.updateFrame({ breathPressure: 0 });
+    }
+
+    function stopCamera() {
+      cameraGeneration++;
+      cameraActive = cameraStarting = false;
+      if (videoEl.srcObject) videoEl.srcObject.getTracks().forEach(track => track.stop());
+      videoEl.srcObject = null;
+      const previous = mpHands;
+      mpHands = null;
+      if (previous) Promise.resolve().then(() => previous.close()).catch(() => {});
+      resetHand('lh');
+      resetHand('rh');
+      silenceHands();
+      dualHandSession = false;
+      visionFps = lastVisionMs = 0;
+      resizeCanvases();
+      document.getElementById('btnStartText').textContent = 'Start Camera & DSP';
+      document.getElementById('statusDot').className = 'w-2 h-2 rounded-full bg-slate-950';
+      document.getElementById('btnStartEngine').disabled = false;
+      document.getElementById('camOverlayPrompt').classList.remove('hidden');
+    }
+
+    function showCameraError(err) {
+      const msg = document.getElementById('camErrorMsg');
+      msg.textContent = `Camera unavailable: ${err.message || err}. You can retry or use virtual hands.`;
+      msg.classList.remove('hidden');
+    }
+
+    async function startWebcamAndVision() {
+      if (cameraActive) { stopCamera(); return; }
+      if (cameraStarting) return;
+      cameraStarting = true;
+      const generation = ++cameraGeneration;
+      setVirtualMode(false);
+      document.getElementById('camErrorMsg').classList.add('hidden');
+      document.getElementById('btnStartText').textContent = 'Initializing Vision...';
+      document.getElementById('btnStartEngine').disabled = true;
+      try {
+        await synth.init();
+        if (generation !== cameraGeneration) return;
+        if (typeof Hands !== 'function') throw new Error('Hand tracking library could not load');
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error('Webcam needs a secure browser context');
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 60 } }, audio: false
+        });
+        if (generation !== cameraGeneration) { stream.getTracks().forEach(track => track.stop()); return; }
+        videoEl.srcObject = stream;
+        await videoEl.play();
+        if (generation !== cameraGeneration) return;
+        const model = new Hands({ locateFile: file => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}` });
+        mpHands = model;
+        model.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.65, minTrackingConfidence: 0.65 });
+        model.onResults(results => {
+          if (generation === cameraGeneration && cameraActive) onMediaPipeHandsResults(results);
+        });
+        if (typeof model.initialize === 'function') await model.initialize();
+        if (generation !== cameraGeneration) return;
+        cameraActive = true;
+        cameraStarting = false;
+        resizeCanvases();
+        lastVisionMs = performance.now();
+        document.getElementById('camOverlayPrompt').classList.add('hidden');
+        document.getElementById('btnStartText').textContent = 'Stop Camera';
+        document.getElementById('btnStartEngine').disabled = false;
+        document.getElementById('statusDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
+        stream.getVideoTracks().forEach(track => track.addEventListener('ended', () => {
+          if (generation === cameraGeneration) { stopCamera(); showCameraError(new Error('Camera disconnected')); }
+        }));
+        pumpVideoFrame(generation, -1);
+      } catch (err) {
+        if (generation === cameraGeneration) { stopCamera(); showCameraError(err); }
+      }
+    }
+
+    async function pumpVideoFrame(generation, lastVideoTime, failures = 0) {
+      if (!cameraActive || generation !== cameraGeneration) return;
+      if (videoEl.readyState >= 2 && videoEl.currentTime !== lastVideoTime) {
+        lastVideoTime = videoEl.currentTime;
+        try { await mpHands.send({ image: videoEl }); failures = 0; }
+        catch (err) {
+          if (generation !== cameraGeneration) return;
+          if (++failures >= 3) { stopCamera(); showCameraError(err); return; }
         }
       }
-      requestAnimationFrame(pumpVideoFrame);
+      if (!cameraActive || generation !== cameraGeneration) return;
+      const next = () => pumpVideoFrame(generation, lastVideoTime, failures);
+      if (typeof videoEl.requestVideoFrameCallback === 'function') videoEl.requestVideoFrameCallback(next);
+      else requestAnimationFrame(next);
     }
 
     function onMediaPipeHandsResults(results) {
-      const nowSec = performance.now() / 1000.0;
-      state.lh.detected = false;
-      state.rh.detected = false;
+      if (state.virtualMode) return;
+      const nowMs = performance.now();
+      const nowSec = nowMs / 1000;
+      if (lastVisionMs && nowMs > lastVisionMs) {
+        const instant = 1000 / (nowMs - lastVisionMs);
+        visionFps = visionFps ? visionFps * 0.85 + instant * 0.15 : instant;
+      }
+      lastVisionMs = nowMs;
+      const hands = (results.multiHandLandmarks || []).map((landmarks, index) => {
+        const handedness = results.multiHandedness?.[index];
+        return { landmarks: landmarks.map(lm => ({ x: 1 - lm.x, y: lm.y, z: lm.z })),
+          label: handedness?.label, score: handedness?.score || 0 };
+      }).filter(hand => hand.landmarks.length === 21 && hand.landmarks.every(lm => Number.isFinite(lm.x) && Number.isFinite(lm.y)));
 
-      if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
-        for (let i = 0; i < results.multiHandLandmarks.length; i++) {
-          const rawLms = results.multiHandLandmarks[i];
-          const mpLabel = results.multiHandedness?.[i]?.label || 'Right';
+      // MediaPipe assumes a mirrored input; the actual camera feed is unmirrored.
+      // Trust handedness for a single hand even when it crosses the frame center.
+      const assigned = {};
+      for (const hand of hands.sort((a, b) => b.score - a.score)) {
+        let right = hand.label ? hand.label === 'Left' : hand.landmarks[0].x >= 0.5;
+        if (state.swapHands) right = !right;
+        let role = right ? 'rh' : 'lh';
+        if (assigned[role]) role = role === 'rh' ? 'lh' : 'rh';
+        assigned[role] = hand;
+      }
 
-          // Mirror X coordinate so it matches the mirrored webcam display
-          const mirroredLms = rawLms.map(lm => ({
-            x: 1.0 - lm.x,
-            y: lm.y,
-            z: lm.z
-          }));
-
-          // In a selfie/webcam view (unflipped input to MediaPipe), a physical Right Hand
-          // is labeled "Left" by MediaPipe OR sits on the right side of mirrored space (x > 0.5).
-          let isPhysicalRightHand = (mpLabel === 'Left');
-          if (results.multiHandLandmarks.length === 1) {
-            // If only one hand is raised, also check mirrored X position if near sides
-            if (mirroredLms[0].x > 0.52) isPhysicalRightHand = true;
-            else if (mirroredLms[0].x < 0.42) isPhysicalRightHand = false;
-          }
-          if (state.swapHands) isPhysicalRightHand = !isPhysicalRightHand;
-
-          if (isPhysicalRightHand) {
-            state.rh.detected = true;
-            // Smooth all 21 landmarks with 1-Euro Filter
-            const smoothed = mirroredLms.map((lm, idx) => ({
-              x: filters.rhLandmarksX[idx].filter(lm.x, nowSec),
-              y: filters.rhLandmarksY[idx].filter(lm.y, nowSec),
-              z: lm.z
-            }));
-            state.rh.landmarks = smoothed;
-
-            const { palmLen, rawRatio } = computeScaleInvariantPinch(smoothed);
-            state.rh.palmLength = palmLen;
-            state.rh.rawRatio = rawRatio;
-
-            const normRaw = normalizeAndCurve(rawRatio, state.calib.rhMin, state.calib.rhMax, state.gamma);
-            const filteredPinch = filters.rhPinch.filter(normRaw, nowSec);
-            const filteredPalmY = filters.rhPalmY.filter(smoothed[9].y, nowSec);
-            const palmYVel = filters.rhPalmY.getDerivative();
-
-            // Compute Wrist Roll Angle between Index MCP (5) and Pinky MCP (17)
-            const dxKnuckle = smoothed[17].x - smoothed[5].x;
-            const dyKnuckle = smoothed[17].y - smoothed[5].y;
-            const rawAngle = Math.atan2(dyKnuckle, Math.max(0.001, Math.abs(dxKnuckle)));
-            const filteredAngle = filters.rhWristAngle.filter(rawAngle, nowSec);
-
-            processRightHandPitch(filteredPinch, filteredPalmY, filteredAngle, palmYVel);
-          } else {
-            state.lh.detected = true;
-            const smoothed = mirroredLms.map((lm, idx) => ({
-              x: filters.lhLandmarksX[idx].filter(lm.x, nowSec),
-              y: filters.lhLandmarksY[idx].filter(lm.y, nowSec),
-              z: lm.z
-            }));
-            state.lh.landmarks = smoothed;
-
-            const { palmLen, rawRatio } = computeScaleInvariantPinch(smoothed);
-            state.lh.palmLength = palmLen;
-            state.lh.rawRatio = rawRatio;
-
-            const normRaw = normalizeAndCurve(rawRatio, state.calib.lhMin, state.calib.lhMax, state.gamma);
-            const filteredPinch = filters.lhPinch.filter(normRaw, nowSec);
-            const velocity = filters.lhPinch.getDerivative();
-
-            processLeftHandOrnamentation(filteredPinch, velocity, nowSec);
-          }
+      if (assigned.lh && assigned.rh && state.lh.detected && state.rh.detected) {
+        const distance = (candidate, role) => {
+          const a = candidate.landmarks[0], b = state[role].landmarks[0];
+          return Math.hypot(a.x - b.x, a.y - b.y);
+        };
+        const direct = distance(assigned.lh, 'lh') + distance(assigned.rh, 'rh');
+        const reversed = distance(assigned.lh, 'rh') + distance(assigned.rh, 'lh');
+        if (reversed + 0.16 < direct) [assigned.lh, assigned.rh] = [assigned.rh, assigned.lh];
+      }
+      const previouslyRight = state.rh.detected;
+      for (const role of ['lh', 'rh']) {
+        const hand = assigned[role];
+        if (!hand) {
+          if (state[role].detected && nowMs - state[role].lastSeenMs > 80) resetHand(role);
+          continue;
+        }
+        const raw = hand.landmarks;
+        const target = state[role];
+        const reacquired = !target.detected;
+        if (reacquired) resetHand(role);
+        target.detected = true;
+        target.lastSeenMs = nowMs;
+        target.landmarks = raw.map((lm, idx) => ({
+          x: filters[role + 'LandmarksX'][idx].filter(lm.x, nowSec),
+          y: filters[role + 'LandmarksY'][idx].filter(lm.y, nowSec), z: lm.z
+        }));
+        const { palmLen, rawRatio } = computeScaleInvariantPinch(raw);
+        target.palmLength = palmLen;
+        target.rawRatio = rawRatio;
+        target.rawHistory ??= [];
+        target.rawHistory.push(rawRatio);
+        if (target.rawHistory.length > 7) target.rawHistory.shift();
+        const normRaw = normalizeAndCurve(rawRatio, state.calib[role + 'Min'], state.calib[role + 'Max'], state.gamma);
+        const pinchFilter = filters[role + 'Pinch'];
+        // An intentional closed pinch should stop the reed immediately.
+        if (role === 'lh' && normRaw <= 0.025) pinchFilter.reset();
+        const pinch = pinchFilter.filter(normRaw, nowSec);
+        if (role === 'lh') {
+          processLeftHandOrnamentation(pinch, pinchFilter.getDerivative(), nowSec);
+        } else {
+          const palmY = filters.rhPalmY.filter(raw[9].y, nowSec);
+          const aspect = videoEl.videoWidth / videoEl.videoHeight || 1;
+          const angle = Math.atan2(raw[17].y - raw[5].y, Math.max(0.001, Math.abs(raw[17].x - raw[5].x) * aspect));
+          if (reacquired) noteSelector.update(pinch, false);
+          processRightHandPitch(pinch, palmY, filters.rhWristAngle.filter(angle, nowSec), filters.rhPalmY.getDerivative());
         }
       }
+      if (state.rh.detected && state.lh.detected) dualHandSession = true;
+      if (hands.length) lastAnyHandMs = nowMs;
+      else if (nowMs - lastAnyHandMs > 600) dualHandSession = false;
 
-      // Single-Hand Convenience Fallback: if user only shows Right Hand, auto-supply smooth breath pressure
-      if (state.rh.detected && !state.lh.detected) {
-        processLeftHandOrnamentation(0.75, 0.0, nowSec);
-      } else if (!state.rh.detected && !state.lh.detected && !state.virtualMode) {
-        // Fade out airflow gracefully when hands leave frame
-        processLeftHandOrnamentation(state.lh.normPinch * 0.82, 0.0, nowSec);
-      }
+      if (!state.rh.detected || (!state.lh.detected && dualHandSession)) silenceHands();
+      else if (!state.lh.detected) processLeftHandOrnamentation(0.75, 0, nowSec);
+      if (!previouslyRight && state.rh.detected) state.lh.tahrirActive = false;
     }
 
     /***************************************************************************
      * 9. VIRTUAL DUAL-HAND SIMULATOR (MOUSE / TRACKPAD / KEYBOARD ASSIST)
      * Allows full testing and musical performance even without a webcam!
      ***************************************************************************/
-    function enableVirtualSimulatorMode() {
-      synth.init();
-      state.virtualMode = true;
-      document.getElementById('camOverlayPrompt').classList.add('hidden');
-      document.getElementById('virtualSimState').textContent = 'ON';
-      document.getElementById('virtualSimState').className = 'text-emerald-400 font-bold';
-      document.getElementById('btnStartText').textContent = 'Virtual Hands Active';
+    function setVirtualMode(enabled) {
+      if (enabled && (cameraActive || cameraStarting)) stopCamera();
+      if (state.virtualMode !== enabled) {
+        resetHand('lh'); resetHand('rh');
+        releaseInputs(); silenceHands();
+      }
+      state.virtualMode = enabled;
+      const status = document.getElementById('virtualSimState');
+      status.textContent = enabled ? 'ON' : 'OFF';
+      status.className = enabled ? 'text-emerald-400 font-bold' : 'text-slate-400 font-bold';
+      if (enabled) {
+        document.getElementById('camOverlayPrompt').classList.add('hidden');
+        document.getElementById('btnStartText').textContent = 'Start Camera & DSP';
+        synth.init().catch(err => { setVirtualMode(false); showCameraError(err); });
+      } else if (!cameraActive && !cameraStarting) {
+        document.getElementById('camOverlayPrompt').classList.remove('hidden');
+      }
     }
+
+    function enableVirtualSimulatorMode() { setVirtualMode(true); }
+
+    function setHoleSpan(mode) {
+      state.holeSpanMode = mode;
+      noteSelector.setSpanMode(mode);
+      document.getElementById('selectHoleSpan').value = mode;
+      document.getElementById('activeScaleNoteCount').textContent = {
+        core5: 'Holes 3–7 (2x wider zones)', wide7: 'Holes 2–8 (1.43x wider zones)', full10: 'Holes 1–10 (Full Range)'
+      }[mode];
+      state.rh.hole = noteSelector.update(state.rh.normPinch, false);
+      updateActivePitch();
+    }
+
+    function setDirectHole(hole) {
+      if (hole < noteSelector.minHole || hole > noteSelector.maxHole) setHoleSpan('full10');
+      state.directHole = hole;
+      state.virtualMouseX = noteSelector.holeToNormalizedCenter(hole);
+      noteSelector.currentHole = state.rh.hole = hole;
+      filters.rhPinch.reset();
+    }
+
+    function releaseInputs() {
+      state.mouseDownOnComb = false;
+      state.directHole = null;
+      heldDigits.clear();
+      playingPointer = hudPointer = null;
+      state.keyForceBlow = state.keyForceDraw = state.keyForceBend = state.keyForceTahrir = false;
+    }
+
+    const heldDigits = new Map();
 
     const hudCanvas = document.getElementById('hudCanvas');
     const hudCtx = hudCanvas.getContext('2d');
@@ -2194,6 +2297,18 @@
       if (container) {
         hudCanvas.width = container.clientWidth;
         hudCanvas.height = container.clientHeight;
+        // Preserve the source aspect ratio in the drawing area when a camera is active.
+        if (cameraActive && videoEl.videoWidth && videoEl.videoHeight) {
+          const ratio = videoEl.videoWidth / videoEl.videoHeight;
+          const fitWidth = Math.min(container.clientWidth, container.clientHeight * ratio);
+          hudCanvas.width = Math.max(1, Math.round(fitWidth));
+          hudCanvas.height = Math.max(1, Math.round(fitWidth / ratio));
+          hudCanvas.style.width = `${hudCanvas.width}px`;
+          hudCanvas.style.height = `${hudCanvas.height}px`;
+        } else {
+          hudCanvas.style.width = '';
+          hudCanvas.style.height = '';
+        }
       }
       scopeCanvas.width = scopeCanvas.clientWidth || 500;
       scopeCanvas.height = scopeCanvas.clientHeight || 40;
@@ -2202,55 +2317,52 @@
     }
     window.addEventListener('resize', resizeCanvases);
 
-    // Mouse / Touch interaction inside the main HUD Canvas for Virtual Hand control
-    hudCanvas.addEventListener('mousemove', (e) => {
-      if (!state.virtualMode && cameraActive) return;
+    // Mouse and touch use pointer capture so releasing outside a control always stops airflow.
+    let hudPointer = null;
+    hudCanvas.style.touchAction = 'none';
+    function pointAtHUD(e) {
       const rect = hudCanvas.getBoundingClientRect();
+      state.directHole = null;
       state.virtualMouseX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       state.virtualMouseY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    }
+    hudCanvas.addEventListener('pointermove', e => { if (state.virtualMode && (e.pointerType === 'mouse' || hudPointer === e.pointerId) && !heldDigits.size) pointAtHUD(e); });
+    hudCanvas.addEventListener('pointerdown', e => {
+      if (cameraActive || hudPointer !== null || e.button !== 0) return;
+      e.preventDefault(); enableVirtualSimulatorMode();
+      hudPointer = e.pointerId; hudCanvas.setPointerCapture(e.pointerId);
+      pointAtHUD(e); state.mouseDownOnComb = true;
     });
-
-    hudCanvas.addEventListener('mousedown', (e) => {
-      if (!cameraActive) enableVirtualSimulatorMode();
-      state.mouseDownOnComb = true;
-      const rect = hudCanvas.getBoundingClientRect();
-      state.virtualMouseX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      state.virtualMouseY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    });
-
-    hudCanvas.addEventListener('wheel', (e) => {
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      hudCanvas.addEventListener(event, e => { if (hudPointer === e.pointerId) { hudPointer = null; state.mouseDownOnComb = false; } });
+    }
+    hudCanvas.addEventListener('wheel', e => {
       if (!state.virtualMode) return;
       e.preventDefault();
-      state.virtualAirflow = Math.max(0.0, Math.min(1.0, state.virtualAirflow - e.deltaY * 0.001));
+      state.virtualAirflow = Math.max(0, Math.min(1, state.virtualAirflow - e.deltaY * 0.001));
     }, { passive: false });
 
-    // Keyboard articulation shortcuts (Space = Draw, Shift = Bend, Z = Tahrir, 1-0 = Holes)
-    window.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-      if (e.code === 'Space') {
-        e.preventDefault();
-        state.keyForceDraw = true;
-      } else if (e.key === 'Shift') {
-        state.keyForceBend = true;
-      } else if (e.code === 'KeyZ') {
-        state.keyForceTahrir = true;
-      } else if (e.code >= 'Digit1' && e.code <= 'Digit9') {
-        const h = parseInt(e.code.replace('Digit', ''), 10);
-        if (!cameraActive) enableVirtualSimulatorMode();
-        state.virtualMouseX = (h - 0.5) / 10.0;
-        state.mouseDownOnComb = true;
-      } else if (e.code === 'Digit0') {
-        if (!cameraActive) enableVirtualSimulatorMode();
-        state.virtualMouseX = 0.95;
-        state.mouseDownOnComb = true;
+    window.addEventListener('keydown', e => {
+      if (e.target.matches('input, select, textarea, [contenteditable]') || e.repeat) return;
+      if (e.code === 'Space' && e.target.matches('button') && !state.virtualMode && !cameraActive) return;
+      if (e.code === 'Space') { e.preventDefault(); state.keyForceDraw = true; }
+      else if (e.key === 'Shift') state.keyForceBend = true;
+      else if (e.code === 'KeyZ') state.keyForceTahrir = true;
+      else if (/^Digit[0-9]$/.test(e.code) && !cameraActive) {
+        e.preventDefault(); enableVirtualSimulatorMode();
+        const hole = Number(e.code.slice(-1)) || 10;
+        heldDigits.set(e.code, hole); setDirectHole(hole);
       }
     });
-
-    window.addEventListener('keyup', (e) => {
+    window.addEventListener('keyup', e => {
       if (e.code === 'Space') state.keyForceDraw = false;
-      else if (e.key === 'Shift') state.keyForceBend = false;
+      else if (e.key === 'Shift') state.keyForceBend = e.getModifierState?.('Shift') || false;
       else if (e.code === 'KeyZ') state.keyForceTahrir = false;
-      else if (e.code.startsWith('Digit')) state.mouseDownOnComb = false;
+      else if (heldDigits.delete(e.code) && heldDigits.size) setDirectHole([...heldDigits.values()].at(-1));
+    });
+    window.addEventListener('blur', () => { releaseInputs(); silenceHands(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { releaseInputs(); if (cameraActive || cameraStarting) stopCamera(); silenceHands(); }
     });
 
     /***************************************************************************
@@ -2450,6 +2562,7 @@
       renderOscilloscopeAndSpectrum();
     }
 
+    let freqBins, timeDomain;
     function renderOscilloscopeAndSpectrum() {
       const sw = scopeCanvas.width;
       const sh = scopeCanvas.height;
@@ -2457,8 +2570,10 @@
 
       if (!synth.isStarted || !synth.analyser) return;
 
-      const freqBins = new Uint8Array(synth.analyser.frequencyBinCount);
-      const timeDomain = new Uint8Array(synth.analyser.frequencyBinCount);
+      if (freqBins?.length !== synth.analyser.frequencyBinCount) {
+        freqBins = new Uint8Array(synth.analyser.frequencyBinCount);
+        timeDomain = new Uint8Array(synth.analyser.fftSize);
+      }
       synth.analyser.getByteFrequencyData(freqBins);
       synth.analyser.getByteTimeDomainData(timeDomain);
 
@@ -2503,7 +2618,7 @@
       const hitX = tw * 0.18;
       const pixelsPerBeat = 95;
 
-      const isUserPlaying = state.lh.normPinch >= 0.08;
+      const isUserPlaying = synth.gateOpen;
       const targetNote = notes[state.tab.currentIndex];
 
       // Check if user matches the current target tab note
@@ -2511,7 +2626,8 @@
       if (targetNote && isUserPlaying) {
         const holeMatch = state.rh.hole === targetNote.hole;
         const dirMatch = state.rh.direction === targetNote.dir;
-        userMatchesTarget = holeMatch && dirMatch;
+        const bendMatch = Math.abs(-state.rh.bendSemitones - targetNote.bend) <= 0.3;
+        userMatchesTarget = holeMatch && dirMatch && bendMatch;
       }
 
       // Advance playhead if playing
@@ -2522,12 +2638,13 @@
         if (canAdvance) {
           state.tab.noteProgressBeats += dtSec * beatsPerSec;
           if (userMatchesTarget) {
-            state.tab.score += Math.round(dtSec * 120);
+            state.tab.score += dtSec * 120;
           }
           if (state.tab.noteProgressBeats >= targetNote.beats) {
             state.tab.noteProgressBeats = 0;
             state.tab.currentIndex++;
             if (userMatchesTarget) state.tab.streak++;
+            else state.tab.streak = 0;
             if (state.tab.currentIndex >= notes.length) {
               state.tab.currentIndex = 0; // Loop piece
             }
@@ -2589,7 +2706,7 @@
         cumulativeBeatOffset += n.beats;
       }
 
-      document.getElementById('tabScoreVal').textContent = state.tab.score;
+      document.getElementById('tabScoreVal').textContent = Math.floor(state.tab.score);
       document.getElementById('tabStreakVal').textContent = state.tab.streak;
     }
 
@@ -2609,7 +2726,7 @@
         lhBadge.textContent = state.virtualMode ? 'VIRTUAL' : 'TRACKING';
         lhBadge.className = 'text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
       } else {
-        lhBadge.textContent = 'AUTO-BREATH';
+        lhBadge.textContent = state.rh.detected && !dualHandSession ? 'AUTO-BREATH' : 'WAITING';
         lhBadge.className = 'text-[10px] font-mono-tech px-1.5 py-0.5 rounded bg-slate-800 text-slate-400';
       }
 
@@ -2657,7 +2774,7 @@
 
       const dirBadge = document.getElementById('rhDirectionBadge');
       if (Math.abs(state.rh.bendSemitones) > 0.25) {
-        dirBadge.textContent = `↓' BEND (${state.rh.bendSemitones.toFixed(1)} st)`;
+        dirBadge.textContent = `${state.rh.direction === 'blow' ? '↑' : '↓'}' BEND (${state.rh.bendSemitones.toFixed(1)} st)`;
         dirBadge.className = 'font-mono-tech font-bold text-[11px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40';
       } else if (state.rh.direction === 'blow') {
         dirBadge.textContent = '↑ BLOW (دمیدن)';
@@ -2676,7 +2793,7 @@
       document.getElementById('hudBigNote').textContent = state.activeNoteName;
       document.getElementById('hudFreqLabel').textContent = `${state.activeFreq.toFixed(1)} Hz`;
       document.getElementById('hudDirectionLabel').textContent =
-        state.lh.normPinch < 0.06
+        !synth.gateOpen
           ? `HOLE ${state.rh.hole} STANDBY`
           : `HOLE ${state.rh.hole} • ${state.rh.direction.toUpperCase()}`;
 
@@ -2685,28 +2802,35 @@
       document.getElementById('calRhLive').textContent = state.rh.rawRatio.toFixed(3);
     }
 
+    let lastUiMs = 0;
+    let pendingTabDt = 0;
     function masterLoop(nowMs) {
-      const dtSec = Math.min(0.1, (nowMs - state.lastRenderTime) / 1000.0);
+      const dtSec = Math.max(0, Math.min(0.1, (nowMs - state.lastRenderTime) / 1000));
       state.lastRenderTime = nowMs;
       const nowSec = nowMs / 1000.0;
 
-      // Update smoothed FPS indicator
-      if (dtSec > 0) {
-        state.fps = Math.round(state.fps * 0.9 + (1.0 / dtSec) * 0.1);
-        document.getElementById('fpsReadout').textContent = `${Math.min(60, state.fps)} FPS`;
+      if (cameraActive && nowMs - lastVisionMs > 250) {
+        if (state.lh.detected) resetHand('lh');
+        if (state.rh.detected) resetHand('rh');
+        silenceHands(); visionFps = 0;
       }
-
-      // If in Virtual Simulator mode, feed virtual coordinates through 1-Euro Filter
       if (state.virtualMode) {
-        const filteredX = filters.rhPinch.filter(state.virtualMouseX, nowSec);
-        const filteredY = filters.rhPalmY.filter(state.virtualMouseY, nowSec);
-        const palmYVel = filters.rhPalmY.getDerivative();
-        processRightHandPitch(filteredX, filteredY, 0.0, palmYVel);
-
-        const targetAir = state.mouseDownOnComb ? state.virtualAirflow : 0.0;
-        const filteredAir = filters.lhPinch.filter(targetAir, nowSec);
-        const vel = filters.lhPinch.getDerivative();
-        processLeftHandOrnamentation(filteredAir, vel, nowSec);
+        const x = state.directHole === null ? filters.rhPinch.filter(state.virtualMouseX, nowSec) : state.virtualMouseX;
+        if (state.directHole !== null) noteSelector.currentHole = state.directHole;
+        const y = state.directHole === null ? filters.rhPalmY.filter(state.virtualMouseY, nowSec) : state.virtualMouseY;
+        processRightHandPitch(x, y, 0, 0);
+        if (state.directHole !== null) { state.rh.hole = state.directHole; updateActivePitch(); }
+        const air = (state.mouseDownOnComb || heldDigits.size) ? state.virtualAirflow : 0;
+        if (!air) filters.lhPinch.reset();
+        const filteredAir = filters.lhPinch.filter(air, nowSec);
+        processLeftHandOrnamentation(filteredAir, filters.lhPinch.getDerivative(), nowSec);
+      } else if (cameraActive && state.rh.detected) {
+        updateGestureDirection(state.rh.palmY, state.rh.wristAngle);
+        updateActivePitch();
+      }
+      if (state.keyForceTahrir && state.lh.normPinch > 0.07) {
+        state.lh.tahrirActive = true;
+        state.lh.tahrirPhase = Math.sin(nowSec * 2 * Math.PI * 11.5) > 0 ? 2 : 0;
       }
 
       // Update Web Audio API Free-Reed Synthesizer
@@ -2723,10 +2847,17 @@
       });
 
       // Render Canvases & DOM Telemetry
-      renderHUDCanvas(nowSec);
-      renderAndStepTablature(dtSec);
-      updateHarmonicaCombHighlight();
-      updateTelemetryDOM();
+      pendingTabDt += Math.max(0, dtSec);
+      if (nowMs - lastUiMs >= 30) {
+        const fps = cameraActive ? Math.round(visionFps) : Math.round(1000 / Math.max(1, nowMs - lastUiMs));
+        document.getElementById('fpsReadout').textContent = cameraActive ? `${fps} TRACK FPS` : `${fps} UI FPS`;
+        renderHUDCanvas(nowSec);
+        renderAndStepTablature(pendingTabDt);
+        pendingTabDt = 0;
+        updateHarmonicaCombHighlight();
+        updateTelemetryDOM();
+        lastUiMs = nowMs;
+      }
 
       requestAnimationFrame(masterLoop);
     }
@@ -2737,45 +2868,34 @@
     window.onload = () => {
       resizeCanvases();
       renderHarmonicaCombDOM();
+      updateActivePitch();
 
       // Start Camera & Audio Engine buttons
       document.getElementById('btnStartEngine').addEventListener('click', startWebcamAndVision);
       document.getElementById('btnOverlayStartCam').addEventListener('click', startWebcamAndVision);
       document.getElementById('btnOverlayStartVirtual').addEventListener('click', enableVirtualSimulatorMode);
 
-      document.getElementById('btnVirtualSim').addEventListener('click', () => {
-        if (state.virtualMode) {
-          state.virtualMode = false;
-          document.getElementById('virtualSimState').textContent = 'OFF';
-          document.getElementById('virtualSimState').className = 'text-slate-400 font-bold';
-        } else {
-          enableVirtualSimulatorMode();
-        }
-      });
+      document.getElementById('btnVirtualSim').addEventListener('click', () => setVirtualMode(!state.virtualMode));
 
       // Key, Tuning & Axis Selectors
       document.getElementById('selectAcousticModel').addEventListener('change', (e) => {
         synth.setAcousticModel(e.target.value);
       });
 
-      document.getElementById('selectHoleSpan').addEventListener('change', (e) => {
-        state.holeSpanMode = e.target.value;
-        noteSelector.setSpanMode(state.holeSpanMode);
-        const labelMap = {
-          core5: 'Holes 3–7 (2.5x Precision)',
-          wide7: 'Holes 2–8 (1.6x Precision)',
-          full10: 'Holes 1–10 (Full Range)'
-        };
-        document.getElementById('activeScaleNoteCount').textContent = labelMap[state.holeSpanMode] || '10 Holes';
+      document.getElementById('selectHoleSpan').addEventListener('change', e => {
+        state.directHole = null;
+        setHoleSpan(e.target.value);
       });
 
       document.getElementById('selectKey').addEventListener('change', (e) => {
         state.key = e.target.value;
+        updateActivePitch();
         renderHarmonicaCombDOM();
       });
 
       document.getElementById('selectTuning').addEventListener('change', (e) => {
         state.tuning = e.target.value;
+        updateActivePitch();
         renderHarmonicaCombDOM();
       });
 
@@ -2797,6 +2917,7 @@
 
       document.getElementById('btnSwapHands').addEventListener('click', () => {
         state.swapHands = !state.swapHands;
+        resetHand("lh"); resetHand("rh"); silenceHands();
       });
 
       // Quick Articulation Override Buttons
@@ -2804,11 +2925,11 @@
       const btnDraw = document.getElementById('btnForceDraw');
       const btnTahrir = document.getElementById('btnForceTahrir');
 
-      btnBlow.addEventListener('mousedown', () => { state.keyForceDraw = false; state.keyForceBend = false; });
-      btnDraw.addEventListener('mousedown', () => { state.keyForceDraw = true; });
-      btnDraw.addEventListener('mouseup', () => { state.keyForceDraw = false; });
-      btnTahrir.addEventListener('mousedown', () => { state.keyForceTahrir = true; });
-      btnTahrir.addEventListener('mouseup', () => { state.keyForceTahrir = false; });
+      for (const [button, key] of [[btnBlow, 'keyForceBlow'], [btnDraw, 'keyForceDraw'], [btnTahrir, 'keyForceTahrir']]) {
+        button.style.touchAction = 'none';
+        button.addEventListener('pointerdown', e => { e.preventDefault(); button.setPointerCapture(e.pointerId); state[key] = true; });
+        for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(event, () => { state[key] = false; });
+      }
 
       // Tablature Player Controls
       document.getElementById('selectSong').addEventListener('change', (e) => {
@@ -2820,7 +2941,10 @@
       });
 
       document.getElementById('btnTabPlay').addEventListener('click', () => {
-        synth.init();
+        const notes = TAB_SONGS[state.tab.songId].notes;
+        if (!state.tab.playing && notes.some(n => n.hole < noteSelector.minHole || n.hole > noteSelector.maxHole)) {
+          setHoleSpan('full10');
+        }
         state.tab.playing = !state.tab.playing;
         document.getElementById('tabPlayIcon').textContent = state.tab.playing ? '⏸' : '▶';
         document.getElementById('tabPlayText').textContent = state.tab.playing ? 'Pause Tab' : 'Play Tab';
@@ -2855,23 +2979,30 @@
       document.getElementById('btnCloseCalib').addEventListener('click', closeCalib);
       document.getElementById('btnDoneCalib').addEventListener('click', closeCalib);
 
+      const captureRatio = role => {
+        const values = [...(state[role].rawHistory || [])].sort((a, b) => a - b);
+        return values.length ? values[Math.floor(values.length / 2)] : state[role].rawRatio;
+      };
       document.getElementById('btnCaptureClosed').addEventListener('click', () => {
-        if (state.lh.rawRatio > 0.01) state.calib.lhMin = state.lh.rawRatio;
-        if (state.rh.rawRatio > 0.01) state.calib.rhMin = state.rh.rawRatio;
+        for (const role of ['lh', 'rh']) {
+          if (state[role].detected) state.calib[role + 'Min'] = Math.min(captureRatio(role), state.calib[role + 'Max'] - 0.1);
+        }
         document.getElementById('calLhMin').textContent = state.calib.lhMin.toFixed(2);
         document.getElementById('calRhMin').textContent = state.calib.rhMin.toFixed(2);
       });
 
       document.getElementById('btnCaptureOpen').addEventListener('click', () => {
-        if (state.lh.rawRatio > state.calib.lhMin + 0.1) state.calib.lhMax = state.lh.rawRatio;
-        if (state.rh.rawRatio > state.calib.rhMin + 0.1) state.calib.rhMax = state.rh.rawRatio;
+        for (const role of ['lh', 'rh']) {
+          const ratio = captureRatio(role);
+          if (state[role].detected && ratio > state.calib[role + 'Min'] + 0.1) state.calib[role + 'Max'] = ratio;
+        }
         document.getElementById('calLhMax').textContent = state.calib.lhMax.toFixed(2);
         document.getElementById('calRhMax').textContent = state.calib.rhMax.toFixed(2);
       });
 
       document.getElementById('btnCaptureHorizon').addEventListener('click', () => {
         if (state.rh.detected) {
-          state.calib.rhHorizonY = state.rh.palmY;
+          state.calib.rhHorizonY = Math.max(0.25, Math.min(0.65, state.rh.palmY));
         }
       });
 
@@ -2912,7 +3043,7 @@
         const val = parseFloat(e.target.value);
         noteSelector.hysteresis = val;
         document.getElementById('valHysteresis').textContent = `${(val * 100).toFixed(1)}%`;
-        document.getElementById('rhHystReadout').textContent = `LOCKED (±${(val * 100).toFixed(1)}%)`;
+        document.getElementById('rhHystReadout').textContent = state.magneticLock ? `LOCKED (±${(val * 100).toFixed(1)}%)` : 'UNLOCKED (CONTINUOUS)';
       });
 
       document.getElementById('sliderGamma').addEventListener('input', (e) => {
