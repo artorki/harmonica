@@ -1,6 +1,6 @@
 <div align="center">
 
-# HARMONIX PRO
+# HARMONIX
 
 **Vision-Controlled Free-Reed Physical Modeling Harmonica Workstation**
 
